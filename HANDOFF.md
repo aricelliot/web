@@ -1,6 +1,6 @@
 # PROJECT HANDOFF — Aric Elliot · 高原影像索引
 
-> 交接文档 · 生成于 2026-12-14
+> 交接文档 · 生成于 2026-12-14（同日更新：新增「桂林」分类，全站 70 张）
 > 面向：接手的 AI 开发代理 / 工程师
 > 请先通读「§0 30 秒速览」与「§12 已知坑」，其余按需查阅。
 
@@ -11,8 +11,8 @@
 | 项 | 值 |
 |---|---|
 | 项目性质 | 单人摄影作品集**单页网站**（无框架、无构建、无依赖） |
-| 核心文件 | `index.html`（2569 行 / ~83KB，内联全部 CSS + JS） |
-| 图片来源 | `photos/` 下 56 张照片 × 5 档尺寸 + `manifest.json` |
+| 核心文件 | `index.html`（2584 行 / ~84KB，内联全部 CSS + JS） |
+| 图片来源 | `photos/` 下 70 张照片 × 4 档尺寸（wall/grid/view/full）+ hero/og + `manifest.json` |
 | 站名 | **Aric Elliot**（作者名）；中文副题「高原影像索引」 |
 | 线上地址 | https://aricelliot.github.io/web/ （GitHub Pages，公开） |
 | 仓库 | https://github.com/aricelliot/web （public，分支 `master`） |
@@ -20,7 +20,7 @@
 | 部署方式 | push 到 GitHub → Pages 自动重建（无需 CI 配置） |
 | 原始素材 | `照片素材/`（685MB，**.gitignore 排除**，可用 `.export.py` 重新生成 `photos/`） |
 
-**一句话**：这是一个"照片墙即网站"的作品集 —— 首页是 4 个地域分类的横向无限滚动照片墙，点封面进入分类网格，点照片全屏查看，全部动画手写，零第三方库。
+**一句话**：这是一个"照片墙即网站"的作品集 —— 首页是 5 个地域分类的横向无限滚动照片墙，点封面进入分类网格，点照片全屏查看，全部动画手写，零第三方库。
 
 ---
 
@@ -41,24 +41,24 @@ E:\github\web\
 ├── index.html              # 全部页面（HTML + CSS + JS），核心文件
 ├── 404.html                # 独立 404 页（GitHub Pages 自动使用）
 ├── robots.txt              # 爬虫规则 + sitemap 指向
-├── sitemap.xml             # 6 条 URL（首页 + 5 个 hash 路由）
+├── sitemap.xml             # 7 条 URL（首页 + 6 个 hash 路由）
 ├── manifest.webmanifest    # PWA 清单（name/theme/icons）
 ├── icons/                  # 192.png / 512.png / touch-180.png
-├── photos/                 # 网站实际使用的图片（33MB）
-│   ├── wall/   56 张 · 320px 宽 · q76  · 680KB  # 首页墙面格子
-│   ├── grid/   56 张 · 640px 宽 · q78  · 2.0MB  # 分类页网格
-│   ├── view/   56 张 · 1400px 宽 · q80 · 8.0MB  # 详情首帧
-│   ├── full/   56 张 · 2200px 宽 · q85 · 22MB   # 放大 / 下载
+├── photos/                 # 网站实际使用的图片（42MB）
+│   ├── wall/   70 张 · 320px 宽 · q76  · 700KB  # 首页墙面格子
+│   ├── grid/   70 张 · 640px 宽 · q78  · 2.4MB  # 分类页网格
+│   ├── view/   70 张 · 1400px 宽 · q80 · 10.4MB  # 详情首帧
+│   ├── full/   70 张 · 2200px 宽 · q85 · 27.7MB   # 放大 / 下载
 │   ├── hero/   nian-14-1600.jpg（开场大图，348KB）
 │   ├── og/     og-1200x630.jpg（社交分享封面）
-│   └── manifest.json        # 56 条元数据（见 §3）
+│   └── manifest.json        # 70 条元数据（见 §3）
 ├── .export.py              # 图片批量导出脚本（Pillow）
 ├── .gitignore              # 排除 照片素材/、.workbuddy/、.edgeone/、系统文件
-├── 照片素材/                # 685MB 原始 JPG（不入库！）按 年/西藏/贵州/青海 分目录
+├── 照片素材/                # 原始 JPG（不入库！）按 年/西藏/贵州/青海/桂林 分目录
 └── .workbuddy/memory/      # 项目历史记忆（开发过程、坑、决策），可读
 ```
 
-**文件命名规则**：`{分类slug}-{两位序号}.jpg`，如 `nian-01.jpg`、`xizang-15.jpg`、`guizhou-11.jpg`、`qinghai-09.jpg`。序号从 01 开始，每个分类独立编号。
+**文件命名规则**：`{分类slug}-{两位序号}.jpg`，如 `nian-01.jpg`、`xizang-15.jpg`、`guizhou-11.jpg`、`qinghai-09.jpg`、`guilin-14.jpg`。序号从 01 开始，每个分类独立编号。
 
 ---
 
@@ -73,7 +73,7 @@ E:\github\web\
 | 字段 | 含义 | 用途 |
 |---|---|---|
 | `key` | 唯一 id（= 文件名去扩展名） | 拼图片路径、路由 |
-| `cat` | 中文分类名：年 / 西藏 / 贵州 / 青海 | 分组 |
+| `cat` | 中文分类名：年 / 西藏 / 贵州 / 青海 / 桂林 | 分组 |
 | `ar` | 宽高比（w/h） | 计算格子尺寸、竖图特殊处理 |
 | `w` `h` | 原图像素尺寸 | 参考（当前 JS 未用，按需） |
 | `year` | EXIF 拍摄年份（可能为 `null`） | 详情页 Year 行；`null` 时该行隐藏 |
@@ -87,22 +87,24 @@ E:\github\web\
 | 西藏 | `xizang` | 15 |
 | 贵州 | `guizhou` | 11 |
 | 青海 | `qinghai` | 15 |
-| **合计** | | **56** |
+| 桂林 | `guilin` | 14 |
+| **合计** | | **70** |
 
 > 注意：贵州只有 11 张（`guizhou-05` 是唯一竖幅，ar≈0.667；`guizhou-08/10/11` 为 3:2 而非 16:9）。
+> 桂林 14 张全部为横幅（`guilin-01` 与 `guilin-14` 为 3:2，其余 16:9），2026 年 11 月拍摄，来源为 `G:\修好的\桂林`。
 
 ### §3.3 JS 侧数据
 
-`index.html` 里 `var PHOTOS = [...]`（约 1205–1275 行）是**手写的 manifest 副本**（省掉一次 fetch，避免 FOUC）。**改照片必须同时改两处**：`photos/manifest.json` 和 `index.html` 的 `PHOTOS` 数组。
+`index.html` 里 `var PHOTOS = [...]`（约 1204–1275 行）是**手写的 manifest 副本**（省掉一次 fetch，避免 FOUC）。**改照片必须同时改两处**：`photos/manifest.json` 和 `index.html` 的 `PHOTOS` 数组。新增分类还要同步 `CATS` / `COVERS` / `SLUGS`、head 文案与 `sitemap.xml`（清单见 §14）。
 
-派生常量（约 1277–1310 行）：
+派生常量（约 1277–1298 行）：
 ```js
-var CATS  = ['年','西藏','贵州','青海'];
+var CATS  = ['年','西藏','贵州','青海','桂林'];
 var WALL  = 'photos/wall/';   // 320
 var GRID  = 'photos/grid/';   // 640
 var VIEW  = 'photos/view/';   // 1400
 var FULL  = 'photos/full/';   // 2200
-var COVERS = { '年':'nian-10', '西藏':'xizang-07', '贵州':'guizhou-01', '青海':'qinghai-09' };
+var COVERS = { '年':'nian-10', '西藏':'xizang-07', '贵州':'guizhou-01', '青海':'qinghai-09', '桂林':'guilin-03' };
 // 分类封面（首页进入各分类时飞向的那张图）
 ```
 
@@ -115,7 +117,7 @@ var COVERS = { '年':'nian-10', '西藏':'xizang-07', '贵州':'guizhou-01', '�
 | 层 | DOM 元素 | 说明 |
 |---|---|---|
 | 开场 | `.intro` / `#introStage` / `#introMark` | 全屏字标「Aric Elliot」+ hero 图，仅首次进站播放 |
-| 首页墙面 | `#stage` / `#track` | 4 分类段横向无限滚动照片墙 |
+| 首页墙面 | `#stage` / `#track` | 5 分类段横向无限滚动照片墙 |
 | 分类网格 | `#catView` / `#grid` | 单分类照片网格（3 列桌面 / 2 列移动） |
 | 详情 | `#detail` / `#detailPhoto` / `#detailTop` | 全屏查看单张 + 缩略导轨 |
 | 关于 | `#about` | 半屏浮层 |
@@ -139,13 +141,14 @@ var view = 'index' | 'cat';   // 主状态
 | `#/` | 首页墙面 |
 | `#/nian` | 年 · 分类网格 |
 | `#/nian/12` | 年 · 第 12 张详情 |
+| `#/guilin` | 桂林 · 分类网格 |
 | `#/about` | 关于 |
 
 规则：
 - 所有 UI 操作走 `navTo(hash)` → 浏览器 history → `applyRoute()` 统一执行。
 - 内部函数带 `Raw` 后缀（`openCatRaw` / `openDetailRaw`），只被 `applyRoute` 调用，**UI 层不要直接调 Raw**。
 - 从墙面直接点一张图进详情时，**不为它建分类网格**（性能优化）；返回键走 `location.replace('#')` 回首页。从分类页进的则 `history.back()`。
-- `SLUGS = { '年':'nian','西藏':'xizang','贵州':'guizhou','青海':'qinghai' }`（约 2110 行）。
+- `SLUGS = { '年':'nian','西藏':'xizang','贵州':'guizhou','青海':'qinghai','桂林':'guilin' }`（约 2125 行）。
 
 ---
 
@@ -155,7 +158,7 @@ var view = 'index' | 'cat';   // 主状态
 
 | 档 | 最长边 | 质量 | 目录 | 用在哪 |
 |---|---|---|---|---|
-| wall | 320 | 76 | `photos/wall/` | 首页墙面格子（56 张首屏就上墙） |
+| wall | 320 | 76 | `photos/wall/` | 首页墙面格子（70 张首屏就上墙） |
 | grid | 640 | 78 | `photos/grid/` | 分类页网格 |
 | view | 1400 | 80 | `photos/view/` | 详情打开首帧 |
 | full | 2200 | 85 | `photos/full/` | 详情放大层 / 下载 |
@@ -170,80 +173,80 @@ var view = 'index' | 'cat';   // 主状态
 
 ## §6 核心函数地图（`index.html`）
 
-> 行号基于当前 `index.html`（2569 行），仅供参考，改动后会漂移。用名字定位更可靠。
+> 行号基于当前 `index.html`（2584 行），仅供参考，改动后会漂移。用名字定位更可靠。
 
-### 数据与元素（1202–1310）
+### 数据与元素（1204–1330）
 - `PHOTOS` / `CATS` / `WALL|GRID|VIEW|FULL` / `COVERS`
 
 ### 首页墙面
 | 行 | 函数 | 职责 |
 |---|---|---|
-| 1334 | `buildIndex()` | 建 4 个 `.cover-sec`，2 份副本（移动端 1 份）做无限循环 |
-| 1414 | `hydrateDeferred()` | `requestIdleCallback` 补第二份副本的图 |
-| 1427 | `revealWall()` | 墙面入场（波浪浮现） |
-| 1432 | `measure()` | 量循环周期 `W`、各段 offset |
-| 1448 | `frame(now)` | rAF 主循环：`pos` 缓动跟随 `target`；脏检查 + 静止降频 4fps |
-| 1491 | `paintCat(sec)` | 写当前分类标题 |
-| 1501 | `setCat(idx)` | 视口中心段落变化 → 切标题（`.is-near`） |
-| 1525 | `announceSettled()` | 滚动停 600ms 才向 `.sr-only` 播报一次 |
-| 1535 | `normDelta(e)` | 归一化 wheel 事件（deltaMode / 主导轴） |
-| 1542 | `onWheel(e)` | 累积 `target`；放行 ctrl/meta/alt/shift；详情态接管翻页 |
-| 1579 | `moveSpot()` | 聚光：写 `.spot` 的 2 个 CSS 变量（径向渐变跟随光标） |
+| 1349 | `buildIndex()` | 建 5 个 `.cover-sec`，2 份副本（移动端 1 份）做无限循环 |
+| 1429 | `hydrateDeferred()` | `requestIdleCallback` 补第二份副本的图 |
+| 1442 | `revealWall()` | 墙面入场（波浪浮现） |
+| 1447 | `measure()` | 量循环周期 `W`、各段 offset |
+| 1463 | `frame(now)` | rAF 主循环：`pos` 缓动跟随 `target`；脏检查 + 静止降频 4fps |
+| 1506 | `paintCat(sec)` | 写当前分类标题 |
+| 1516 | `setCat(idx)` | 视口中心段落变化 → 切标题（`.is-near`） |
+| 1540 | `announceSettled()` | 滚动停 600ms 才向 `.sr-only` 播报一次 |
+| 1550 | `normDelta(e)` | 归一化 wheel 事件（deltaMode / 主导轴） |
+| 1557 | `onWheel(e)` | 累积 `target`；放行 ctrl/meta/alt/shift；详情态接管翻页 |
+| 1594 | `moveSpot()` | 聚光：写 `.spot` 的 2 个 CSS 变量（径向渐变跟随光标） |
 
 ### 分类网格
 | 行 | 函数 | 职责 |
 |---|---|---|
-| 1636 | `buildGrid(si)` | 建分类网格 DOM |
-| 1696 | `sizeGrid()` | 按 ar 算格子尺寸；竖图 `--fh` 取 `min(计算值, 行高*0.9)`（防溢出） |
-| 1725 | `revealGrid()` | 网格波浪浮现 |
-| 1743 | `openCatRaw(si)` | 进入分类 |
-| 1775 | `closeCatRaw(force)` | 退出分类 |
+| 1651 | `buildGrid(si)` | 建分类网格 DOM |
+| 1711 | `sizeGrid()` | 按 ar 算格子尺寸；竖图 `--fh` 取 `min(计算值, 行高*0.9)`（防溢出） |
+| 1740 | `revealGrid()` | 网格波浪浮现 |
+| 1758 | `openCatRaw(si)` | 进入分类 |
+| 1790 | `closeCatRaw(force)` | 退出分类 |
 
 ### 详情
 | 行 | 函数 | 职责 |
 |---|---|---|
-| 1798 | `fitRect(ar)` | 算详情图的目标 fit 矩形 |
-| 1812 | `secOf(i)` | 照片索引 → 所属段 seq |
-| 1818 | `buildRail(sec, activeLocal)` | 底部缩略导轨 |
-| 1859 | `placePhoto(...)` | 详情图定位（FLIP 用） |
-| 1865 | `paintMeta(p, local, sec)` | 详情元信息（分类/序号/地点/年份） |
-| 1876 | `hideTop()` | **瞬时**隐藏全尺寸层（关闭时必须先调用，见 §12 坑 ⑨） |
-| 1886 | `openDetailRaw(i, cellEl)` | 打开详情（FLIP 0.9s） |
-| 1952 | `swapToFull(i)` | `view` → `full` 无缝替换 |
-| 1972 | `cellFor(i)` | 照片索引 → 墙面/网格格子（关闭时飞回目标） |
-| 1976 | `closeDetailRaw()` | 关闭详情（回飞 0.7s） |
-| 2028 | `dismissDetail()` | 静默关闭（不飞回，直接 0.4s 淡出；切页时用） |
-| 2057 | `stepTo(local)` | 详情内切换到第 local 张（带 `stepToken` 防异步过期） |
-| 2087 | `step(dir)` | ±1 翻页 |
+| 1813 | `fitRect(ar)` | 算详情图的目标 fit 矩形 |
+| 1827 | `secOf(i)` | 照片索引 → 所属段 seq |
+| 1833 | `buildRail(sec, activeLocal)` | 底部缩略导轨 |
+| 1874 | `placePhoto(...)` | 详情图定位（FLIP 用） |
+| 1880 | `paintMeta(p, local, sec)` | 详情元信息（分类/序号/地点/年份） |
+| 1891 | `hideTop()` | **瞬时**隐藏全尺寸层（关闭时必须先调用，见 §12 坑 ⑦） |
+| 1901 | `openDetailRaw(i, cellEl)` | 打开详情（FLIP 0.9s） |
+| 1967 | `swapToFull(i)` | `view` → `full` 无缝替换 |
+| 1987 | `cellFor(i)` | 照片索引 → 墙面/网格格子（关闭时飞回目标） |
+| 1991 | `closeDetailRaw()` | 关闭详情（回飞 0.7s） |
+| 2043 | `dismissDetail()` | 静默关闭（不飞回，直接 0.4s 淡出；切页时用） |
+| 2072 | `stepTo(local)` | 详情内切换到第 local 张（带 `stepToken` 防异步过期） |
+| 2102 | `step(dir)` | ±1 翻页 |
 
 ### 路由
 | 行 | 函数 | 职责 |
 |---|---|---|
-| 2115 | `photoRoute(i)` | 照片 → hash |
-| 2123 | `readRoute()` | 解析当前 hash |
-| 2139 | `navTo(h)` | 统一导航入口（pushState） |
-| 2147 | `applyRoute()` | **唯一执行入口**：按 hash 调各 `Raw` |
-| 2252 | `back()` | 返回 |
-| 2273 | `goHome()` | 回首页 |
+| 2130 | `photoRoute(i)` | 照片 → hash |
+| 2138 | `readRoute()` | 解析当前 hash |
+| 2154 | `navTo(h)` | 统一导航入口（pushState） |
+| 2162 | `applyRoute()` | **唯一执行入口**：按 hash 调各 `Raw` |
+| 2267 | `back()` | 返回 |
+| 2288 | `goHome()` | 回首页 |
 
 ### 开场动画
 | 行 | 函数 | 职责 |
 |---|---|---|
-| 2364 | `centerPhoto()` | hero 图居中/缩放基准 |
-| 2418 | `fitMark()` | 量字标宽度反推 font-size（撑满视口 1.045 倍） |
-| 2425 | `buildMark()` | 逐字生成 `.ch`（每字母 3 份副本） |
-| 2445 | `settleWall()` | 墙从下方升起 + 对焦 |
-| 2458 | `glideBack(dur)` | `pos` 横向回位 |
-| 2470 | `endIntro()` | 开场结束收尾 |
-| 2480 | `startRoll()` | 重播整轮滚动 |
-| 2486 | `skipIntro()` | 跳过（按钮/Esc/Enter） |
-| 2495 | `runIntro()` | 开场总调度 |
+| 2379 | `centerPhoto()` | hero 图居中/缩放基准 |
+| 2433 | `fitMark()` | 量字标宽度反推 font-size（撑满视口 1.045 倍） |
+| 2440 | `buildMark()` | 逐字生成 `.ch`（每字母 3 份副本） |
+| 2460 | `settleWall()` | 墙从下方升起 + 对焦 |
+| 2473 | `glideBack(dur)` | `pos` 横向回位 |
+| 2485 | `endIntro()` | 开场结束收尾 |
+| 2495 | `startRoll()` | 重播整轮滚动 |
+| 2501 | `skipIntro()` | 跳过（按钮/Esc/Enter） |
+| 2510 | `runIntro()` | 开场总调度 |
 
 ### 其他
-- `bindLoaded(host, img)`（2101）— **必须用参数化绑定**，别在 for 里闭包共享变量（见 §12 坑 ①）
-- `setBackgroundInert(on)`（1850）— 详情态给底层加 `inert`
-- `preloadFull(el)`（2323）— 悬停 120ms 预热 full
-- `openAboutRaw / closeAboutRaw`（2348 / 2353）
+- `bindLoaded(host, img)`（2116）— **必须用参数化绑定**，别在 for 里闭包共享变量（见 §12 坑 ①）
+- `setBackgroundInert(on)`（1865）— 详情态给底层加 `inert`
+- `preloadFull(el)`（2338）— 悬停 120ms 预热 full
+- `openAboutRaw / closeAboutRaw`（2363 / 2368）
 
 ---
 
@@ -307,7 +310,7 @@ var view = 'index' | 'cat';   // 主状态
 
 ### 前提
 - Python 3 + Pillow：`pip install Pillow`
-- 原始素材按分类放在 `照片素材/年/`、`照片素材/西藏/`、`照片素材/贵州/`、`照片素材/青海/`
+- 原始素材按分类放在 `照片素材/年/`、`照片素材/西藏/`、`照片素材/贵州/`、`照片素材/青海/`、`照片素材/桂林/`
 
 ### 执行
 ```bash
@@ -319,7 +322,7 @@ python .export.py
 1. 每个分类目录下按文件名排序，过滤 `ar` 不在 0.4–3.2 的极端长图；
 2. 每类均匀抽 15 张（`PER=15`；不足 15 则全取），生成 `{slug}-{01..}` 命名；
 3. 依次导出 `wall/grid/view/full` 四档（见 §5 尺寸）；
-4. 读 EXIF 拍摄年份（tag 36867 / 306）、缩到 1px 取平均色；
+4. 读 EXIF 拍摄年份（原图的 tag 36867 / 306，缺失时回退 Exif 子目录的 DateTimeOriginal）、缩到 1px 取平均色；
 5. 写 `photos/manifest.json`；
 6. 额外生成 hero（`nian-14-1600.jpg`，源 `照片素材/年/DSC_3819.jpg`）和 og 图。
 
@@ -404,6 +407,13 @@ git push origin master
 4. 若改变分类数量/封面，检查 `COVERS`；
 5. 本地起服务看效果 → 提交推送。
 
+### 新增一个分类（如 2026-12-14 的「桂林」）
+1. `.export.py` 的 `CATS` 加 `(slug, 中文名)`，把原图放进 `照片素材/{中文名}/`，重新导出；
+2. `photos/manifest.json` 与 `index.html` 的 `PHOTOS` 数组同步；
+3. `index.html` 里**四处写死的分类表**都要改：`CATS`、`COVERS`、`SLUGS`，以及 head 的 `<title>` / description / OG / Twitter 文案；还有静态的「全站 N 张」与 About 里的分类叙述；
+4. `sitemap.xml` 补一条 `#/{slug}`；
+5. 跑 §15 回归：新分类在墙面、网格、详情和 `#/{slug}` 深链下都要正常。
+
 ### 改文案 / About
 - About 内容在 `index.html` 的 `.about__inner`（约 1175–1195 行）。当前已有真实信息：`hi@aricelliot.com`、IG `@aricelliot`、Base 成都、Gear Nikon Z8。
 - 站点 `<title>`、`<meta description>`、OG/Twitter 卡片在 `<head>`（1–24 行）。**og:image / twitter:image 必须是绝对 URL**（已改为 `https://aricelliot.github.io/web/photos/og/og-1200x630.jpg`）。
@@ -426,7 +436,8 @@ python -m http.server 4173 --bind 127.0.0.1
 
 ## §15 验证清单（改完必跑的回归）
 
-- [ ] 4 个分类分别 15/15/11/15 张全部加载，无 404
+- [ ] 5 个分类分别 15/15/11/15/14 张全部加载，无 404
+- [ ] 桂林 14 张（其中 2 张 3:2）在墙面 / 网格 / 详情中正常，`#/guilin` 及其单张路由正常
 - [ ] 首页墙面横向无限循环无接缝（滚一圈回到起点）
 - [ ] 点分类标题/封面能进网格；Esc / Back 能回首页
 - [ ] 点任意照片 → 详情打开（FLIP 流畅），←/→ 翻页，滚轮翻页，Esc 关闭
@@ -444,7 +455,8 @@ python -m http.server 4173 --bind 127.0.0.1
 
 ### 已完成
 - 单文件作品集站（首页墙面 → 分类网格 → 详情 → 关于），FLIP 动画、无限循环、聚光、开场字标滚动。
-- 56 张 × 5 档图片管线，PWA manifest、404、robots、sitemap、SEO/OG 卡片、favicon。
+- 70 张 × 4 档（wall/grid/view/full）图片管线 + hero/og，PWA manifest、404、robots、sitemap、SEO/OG 卡片、favicon。
+- 2026-12-14 新增「桂林」分类 14 张（源：`G:\修好的\桂林`），全站 56 → 70 张，分类 4 → 5。
 - 100+ 条审稿意见（对比度、键盘、路由、性能、图片分档）已落地。
 - GitHub Pages 线上运行，页面与全部图片 200。
 
@@ -456,8 +468,8 @@ python -m http.server 4173 --bind 127.0.0.1
 5. 可考虑加一个真正的图片下载/原图链接（现在 `full` 档即最大）。
 
 ### 本地 git 状态
-- 分支 `master`，HEAD = `b85ed1b`（SEO/OG 绝对 URL 优化）。
-- 若 `git status` 显示 `ahead N`，说明有本地提交未推送 —— 先 `git push` 再继续。
+- 仓库位于 `E:\github\web`，分支 `master`，`origin` = https://github.com/aricelliot/web.git。
+- 最新提交用 `git log -1` 查看；工作区应与 `origin/master` 保持同步，推送后 GitHub Pages 自动重建（见 §11）。
 
 ---
 

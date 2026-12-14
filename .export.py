@@ -1,10 +1,10 @@
 import os, json, glob
 from PIL import Image, ImageOps
 
-ROOT = r"E:\github\web"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "照片素材")
 OUT = os.path.join(ROOT, "photos")
-CATS = [("nian", "年"), ("xizang", "西藏"), ("guizhou", "贵州"), ("qinghai", "青海")]
+CATS = [("nian", "年"), ("xizang", "西藏"), ("guizhou", "贵州"), ("qinghai", "青海"), ("guilin", "桂林")]
 PER = 15
 
 TIERS = [
@@ -21,6 +21,12 @@ os.makedirs(os.path.join(OUT, "hero"), exist_ok=True)
 def year_of(im):
     ex = im.getexif()
     raw = ex.get(36867) or ex.get(306) or ""
+    if not str(raw)[:4].isdigit():
+        # 微信/修图导出的 JPG 常把 DateTimeOriginal 只放在 Exif 子目录里
+        try:
+            raw = ex.get_ifd(0x8769).get(36867) or ""
+        except Exception:
+            raw = ""
     y = str(raw)[:4]
     try:
         n = int(y)
@@ -54,7 +60,9 @@ for key, cn in CATS:
     for i, fi in enumerate(idx):
         name = files[fi]
         src = os.path.join(SRC, cn, name)
-        im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+        original = Image.open(src)
+        year = year_of(original)   # convert() 之后 EXIF 会丢，先读
+        im = ImageOps.exif_transpose(original).convert("RGB")
         w, h = im.size
         k = "%s-%02d" % (key, i + 1)
 
@@ -70,7 +78,7 @@ for key, cn in CATS:
             "ar": round(w / h, 4),
             "w": w,
             "h": h,
-            "year": year_of(im),
+            "year": year,
             "c": tone(im),
         })
         print(k, cn, name, manifest[-1]["year"], manifest[-1]["c"])
