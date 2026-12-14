@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aric Elliot — 高原影像索引 · 年 / 西藏 / 贵州 / 青海 / 桂林（70 张）</title>
 <meta name="theme-color" content="#e7e5de">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://aricelliot.github.io/web/">
 <meta name="description" content="Aric Elliot 的摄影索引：四年间反复经过西藏、青海、贵州与桂林，70 张关于高原、山地与桂林山水的影像，按地点静静摊开。">
 <meta name="author" content="Aric Elliot">
@@ -23,7 +25,56 @@
 <meta name="twitter:title" content="Aric Elliot — 高原影像索引">
 <meta name="twitter:description" content="四年，西藏、青海、贵州与桂林，70 张关于高原、山地与桂林山水的影像。">
 <meta name="twitter:image" content="https://aricelliot.github.io/web/photos/og/og-1200x630.jpg">
-<link rel="preload" as="image" href="photos/hero/nian-14-1600.jpg" fetchpriority="high">
+<meta name="twitter:image:alt" content="Aric Elliot 高原影像索引封面">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Aric Elliot — 高原影像索引",
+  "url": "https://aricelliot.github.io/web/",
+  "inLanguage": "zh-CN",
+  "description": "Aric Elliot 的摄影索引：四年间反复经过西藏、青海、贵州与桂林，70 张关于高原、山地与桂林山水的影像，按地点静静摊开。",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Aric Elliot — 高原影像索引",
+    "url": "https://aricelliot.github.io/web/"
+  },
+  "about": {
+    "@type": "Person",
+    "name": "Aric Elliot",
+    "url": "https://aricelliot.github.io/web/",
+    "email": "hi@aricelliot.com",
+    "sameAs": ["https://instagram.com/aricelliot"]
+  },
+  "mainEntity": {
+    "@type": "ImageGallery",
+    "name": "高原影像索引",
+    "numberOfItems": 70,
+    "image": "https://aricelliot.github.io/web/photos/og/og-1200x630.jpg"
+  },
+  "keywords": ["摄影作品集", "风光摄影", "西藏", "青海", "贵州", "桂林"]
+}
+</script>
+<script>
+(function () {
+  try {
+    var seg = (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (seg.length) return;
+    if (sessionStorage.getItem('ae:intro') === '1') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var c = navigator.connection;
+    if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+    var l = document.createElement('link');
+    l.rel = 'preload';
+    l.as = 'image';
+    l.href = 'photos/hero/nian-14-1600.jpg';
+    l.setAttribute('imagesrcset', 'photos/hero/nian-14-800.jpg 800w, photos/hero/nian-14-1200.jpg 1200w, photos/hero/nian-14-1600.jpg 1600w');
+    l.setAttribute('imagesizes', '(max-width: 760px) 88vw, 54vw');
+    l.setAttribute('fetchpriority', 'high');
+    document.head.appendChild(l);
+  } catch (e) {}
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/touch-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e7e5de'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='%23252726' stroke-width='1.2'/%3E%3C/svg%3E">
@@ -32,9 +83,9 @@
 :root{
   --bg: #e7e5de;
   --ink: #252726;
-  /* C3: .56 只有 3.38:1，提到 .72 后是 5.33:1，过 AA */
-  --ink-2: rgba(37,39,38,.72);
-  --ink-3: rgba(37,39,38,.55);
+  /* C3: 正文/次级文字与浅底对比 ≥ 4.5:1（--ink-2 ≈ 6.2:1，--ink-3 ≈ 4.7:1） */
+  --ink-2: rgba(37,39,38,.78);
+  --ink-3: rgba(37,39,38,.68);
   --hair: rgba(37,39,38,.18);
   /* C4: 只用于「当前状态 / 焦点」，不做装饰 */
   --accent: #9a4a2f;
@@ -97,7 +148,7 @@ figure, h1, h2, h3, p{ margin: 0; }
 
 /* C4: 焦点色是全站唯一的强调色 */
 :focus-visible{
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
@@ -121,6 +172,21 @@ figure, h1, h2, h3, p{ margin: 0; }
   z-index: 800;
   pointer-events: none;
 }
+.l-header:before{
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  z-index: -1;
+  height: 96px;
+  background: linear-gradient(to bottom,
+    rgba(231,229,222,1) 0%,
+    rgba(231,229,222,1) 58%,
+    rgba(231,229,222,0) 100%);
+  opacity: 0;
+  transition: opacity .3s var(--ease-soft);
+  pointer-events: none;
+}
+body.is-about .l-header:before{ opacity: 1; }
 .l-header__inner{
   display: flex;
   align-items: center;
@@ -153,6 +219,7 @@ figure, h1, h2, h3, p{ margin: 0; }
 .nav__item{
   position: relative;
   display: inline-block;
+  visibility: visible;
   transition: opacity .45s var(--ease-soft), transform .55s var(--ease-out);
 }
 .nav__item:after{
@@ -165,7 +232,8 @@ figure, h1, h2, h3, p{ margin: 0; }
   transform-origin: right top;
   transition: transform var(--t-ui) var(--ease-link);
 }
-.nav__item:hover:after{ transform: scaleX(1); transform-origin: left top; }
+.nav__item:hover:after,
+.nav__item:focus-visible:after{ transform: scaleX(1); transform-origin: left top; }
 
 .nav__sep{ padding-right: .32em; }
 .nav__close{
@@ -188,6 +256,10 @@ body.is-about .nav__item:not(.nav__close){
   opacity: 0;
   transform: translateY(-105%);
   pointer-events: none;
+  visibility: hidden;
+  transition: opacity .45s var(--ease-soft),
+              transform .55s var(--ease-out),
+              visibility 0s linear .45s;
 }
 body.is-cat .nav__close,
 body.is-detail .nav__close,
@@ -301,6 +373,7 @@ body.is-detail .stage{
   color: var(--ink-3);
 }
 .cover-sec.is-near .sec-title{ color: var(--ink); }
+.sec-more{ display: none; }
 
 .cell{
   position: relative;
@@ -462,14 +535,23 @@ body.is-about .spot{ opacity: 0; transition: opacity .3s var(--ease-soft); }
   position: absolute;
   right: var(--pad);
   bottom: calc(var(--pad) + 2px);
+  padding: 12px 16px;
+  margin: -12px -16px;
   font-size: 11px;
   letter-spacing: .16em;
   color: var(--ink-2);
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity .5s var(--ease-soft), transform .5s var(--ease-out);
+  visibility: hidden;
+  transition: opacity .5s var(--ease-soft), transform .5s var(--ease-out),
+              visibility 0s linear .5s;
 }
-.intro.is-armed .intro__skip{ opacity: 1; transform: none; }
+.intro.is-armed .intro__skip{
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
 .intro__skip:focus-visible{ outline-offset: 6px; }
 .intro__plus.is-l{ left: 18%; }
 .intro__plus.is-r{ right: 18%; }
@@ -620,7 +702,7 @@ body.is-detail .catview{
   letter-spacing: .16em;
   font-weight: 500;
   color: var(--ink-2);
-  opacity: .85;
+  opacity: .9;
   transition: opacity var(--t-ui) var(--ease-soft), transform var(--t-ui) var(--ease-out);
 }
 .hud-cat__go svg{ transition: transform var(--t-ui) var(--ease-out); }
@@ -663,11 +745,11 @@ body.is-detail .hud-mode,
 body.is-about .hud-mode{ opacity: 0; pointer-events: none; }
 
 .mode-btn{
-  width: 40px; height: 40px;
+  width: 44px; height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: .5;
+  opacity: .64;
   transition: opacity .45s var(--ease-soft);
 }
 .mode-btn:hover{ opacity: 1; }
@@ -754,7 +836,30 @@ body.is-about .c-scroll{ opacity: 0; }
 }
 .detail__photo.is-top.is-ready{ opacity: 1; }
 
-.detail__nav{ display: none; }
+.detail__nav{
+  position: absolute;
+  left: 50%;
+  bottom: var(--pad);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 12px;
+  letter-spacing: .1em;
+  color: var(--ink-2);
+  opacity: 0;
+  transition: opacity .7s var(--ease-soft);
+}
+.detail__nav button{
+  width: 44px; height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  color: var(--ink);
+  transition: opacity var(--t-hover) var(--ease-soft);
+}
+.detail__nav button:hover{ opacity: .65; }
+.detail__nav #dNavCount{ display: none; }
 
 .detail__rail{
   position: absolute;
@@ -808,6 +913,7 @@ body.is-about .c-scroll{ opacity: 0; }
 .detail.is-ready .detail__meta{ opacity: 1; transform: translate(0, -50%); }
 .detail.is-ready .detail__rail{ opacity: 1; }
 .detail.is-ready .detail__count{ opacity: 1; }
+.detail.is-ready .detail__nav{ opacity: 1; }
 
 .detail.is-closing .detail__meta,
 .detail.is-closing .detail__rail,
@@ -820,13 +926,15 @@ body.is-about .c-scroll{ opacity: 0; }
   inset: 0;
   z-index: 700;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
-  padding: 0 var(--pad);
+  padding: var(--pad);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   pointer-events: none;
 }
 .about__bg{
-  position: absolute;
+  position: fixed;
   inset: 0;
   background: var(--bg);
   opacity: 0;
@@ -834,6 +942,7 @@ body.is-about .c-scroll{ opacity: 0; }
 }
 .about__inner{
   position: relative;
+  margin: auto 0;
   max-width: 34em;
   opacity: 0;
   transform: translateY(12px);
@@ -865,7 +974,7 @@ body.is-about .c-scroll{ opacity: 0; }
   color: var(--ink-3);
 }
 .about__meta dd{ margin: 0; color: var(--ink); }
-.about__meta a{ border-bottom: 1px solid var(--hair); padding-bottom: 1px; transition: border-color var(--t-ui) var(--ease-soft); }
+.about__meta a{ border-bottom: 1px solid var(--ink-3); padding-bottom: 1px; transition: border-color var(--t-ui) var(--ease-soft); }
 .about__meta a:hover{ border-color: var(--ink); }
 .about__fine{
   margin-top: 34px;
@@ -880,6 +989,10 @@ body.is-about .c-scroll{ opacity: 0; }
 .about.is-open .about__bg{ opacity: 1; }
 .about.is-open .about__inner{ opacity: 1; transform: none; }
 
+@media (max-height: 620px){
+  .about{ padding-top: 78px; }
+}
+
 /* ------------------------------------------------------------- responsive */
 @media (max-width: 1200px){
   :root{
@@ -892,7 +1005,9 @@ body.is-about .c-scroll{ opacity: 0; }
   :root{ --pad: 20px; }
 
   body{ overflow: auto; overflow-x: hidden; }
-  body.is-cat{ overflow: hidden; }
+  body.is-cat,
+  body.is-detail,
+  body.is-about{ overflow: hidden; }
 
   .intro__mark{ font-size: 34vw; }
   .intro__photo{ width: 88vw; top: 56%; }
@@ -922,7 +1037,7 @@ body.is-about .c-scroll{ opacity: 0; }
   .sec-title{
     position: static;
     display: block;
-    margin: 0 0 5vw;
+    margin: 0 0 2vw;
     font-size: 13vw;
     font-weight: 500;
     letter-spacing: .01em;
@@ -930,6 +1045,20 @@ body.is-about .c-scroll{ opacity: 0; }
     color: var(--ink);
   }
   .sec-title:after{ content: none; }
+  .sec-more{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: 0 0 4vw;
+    font-size: 14px;
+    letter-spacing: .02em;
+    color: var(--ink-2);
+    transition: color var(--t-ui) var(--ease-soft);
+  }
+  .sec-more:hover,
+  .sec-more:focus-visible{ color: var(--ink); }
+  .sec-more:after{ content: "→"; font-size: 13px; }
   .wall{
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -977,6 +1106,7 @@ body.is-about .c-scroll{ opacity: 0; }
     transition: opacity .6s var(--ease-soft);
   }
   body.is-cat .topfade{ opacity: 1; }
+  body:not(.is-cat):not(.is-detail):not(.is-about) .topfade{ opacity: 1; }
 
   .catview__title{
     display: block;
@@ -1028,24 +1158,9 @@ body.is-about .c-scroll{ opacity: 0; }
   .detail__count{ display: none; }
 
   /* G1: 移动端翻页控件，触控目标 ≥44px */
-  .detail__nav{
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    position: absolute;
-    left: 50%; bottom: 22px;
-    transform: translateX(-50%);
-    font-size: 12px;
-    letter-spacing: .1em;
-    color: var(--ink-2);
-  }
-  .detail__nav button{
-    width: 46px; height: 46px;
-    display: grid;
-    place-items: center;
-    font-size: 17px;
-    color: var(--ink);
-  }
+  .detail__nav{ bottom: 22px; gap: 24px; }
+  .detail__nav button{ width: 46px; height: 46px; }
+  .detail__nav #dNavCount{ display: inline; }
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -1072,28 +1187,35 @@ body.is-about .c-scroll{ opacity: 0; }
     <span class="l1"></span><span class="l2"></span><span class="l3"></span><span class="l4"></span>
   </div>
 
-  <main class="stage" id="stage" aria-label="Categories">
-    <div class="tilt" id="tilt">
-      <div class="track" id="track"></div>
+  <main class="main" id="main">
+    <h1 class="sr-only">Aric Elliot — 高原影像索引</h1>
+
+    <div class="stage" id="stage" aria-label="分类照片墙">
+      <div class="tilt" id="tilt">
+        <div class="track" id="track"></div>
+      </div>
     </div>
+
+    <section class="catview" id="catView" aria-labelledby="catViewTitle" aria-hidden="true" inert>
+      <h2 class="catview__title" id="catViewTitle"></h2>
+      <div class="grid" id="grid"></div>
+    </section>
   </main>
 
-  <div class="intro" id="intro" aria-hidden="true">
-    <div class="intro__stage" id="introStage">
+  <div class="intro" id="intro">
+    <div class="intro__stage" id="introStage" aria-hidden="true">
       <div class="intro__mark" id="introMark" aria-hidden="true"></div>
       <figure class="intro__photo" id="introPhoto">
-        <img src="photos/hero/nian-14-1600.jpg" alt="" width="1600" height="900" fetchpriority="high" decoding="async">
+        <img data-src="photos/hero/nian-14-1600.jpg"
+             data-srcset="photos/hero/nian-14-800.jpg 800w, photos/hero/nian-14-1200.jpg 1200w, photos/hero/nian-14-1600.jpg 1600w"
+             sizes="(max-width: 760px) 88vw, 54vw"
+             alt="" width="1600" height="900" fetchpriority="high" decoding="async">
       </figure>
       <span class="intro__plus is-l">+</span>
       <span class="intro__plus is-r">+</span>
     </div>
-    <button class="intro__skip" type="button" id="introSkip">跳过 · 进入</button>
+    <button class="intro__skip" type="button" id="introSkip" aria-label="跳过开场动画，进入网站">跳过 · 进入</button>
   </div>
-
-  <section class="catview" id="catView" aria-label="Photographs in this category" aria-hidden="true">
-    <h2 class="catview__title" id="catViewTitle"></h2>
-    <div class="grid" id="grid"></div>
-  </section>
 
   <div class="topfade" aria-hidden="true"></div>
 
@@ -1119,7 +1241,7 @@ body.is-about .c-scroll{ opacity: 0; }
   </div>
 
   <div class="hud-mode">
-    <button class="mode-btn is-on" id="modeGrid" type="button" aria-label="Back to index">
+    <button class="mode-btn is-on" id="modeGrid" type="button" aria-label="回到照片墙起点">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
         <g class="gt">
           <rect x="0" y="0" width="4" height="4" fill="currentColor"/>
@@ -1134,7 +1256,7 @@ body.is-about .c-scroll{ opacity: 0; }
         </g>
       </svg>
     </button>
-    <button class="mode-btn" id="modeFull" type="button" aria-label="Open">
+    <button class="mode-btn" id="modeFull" type="button" aria-label="进入分类网格">
       <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true">
         <g class="gt">
           <rect x="0" y="1" width="18" height="2" fill="currentColor"/>
@@ -1147,7 +1269,7 @@ body.is-about .c-scroll{ opacity: 0; }
 
   <div class="c-scroll" aria-hidden="true"><div class="c-scroll__thumb" id="scrollThumb"></div></div>
 
-  <div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="照片详情" aria-hidden="true">
+  <div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="照片详情" aria-describedby="detailHint" aria-hidden="true" inert>
     <img class="detail__photo" id="detailPhoto" alt="" tabindex="-1">
     <img class="detail__photo is-top" id="detailTop" alt="" aria-hidden="true">
     <div class="detail__meta">
@@ -1171,17 +1293,19 @@ body.is-about .c-scroll{ opacity: 0; }
       <span id="dNavCount">01 / 15</span>
       <button type="button" id="dNext" aria-label="下一张">→</button>
     </div>
+    <p class="sr-only" id="detailHint">使用左右方向键切换照片，按 Esc 或点击照片关闭。</p>
   </div>
 
-  <div class="about" id="about" aria-hidden="true">
+  <div class="about" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" aria-hidden="true" inert tabindex="-1">
     <div class="about__bg" id="aboutClose"></div>
     <div class="about__inner">
+      <h2 class="sr-only" id="aboutTitle">关于</h2>
       <p>Aric Elliot — 一份关于高原、山地与桂林山水的影像索引。</p>
       <p>四年间反复经过西藏、青海、贵州与桂林，把路上停下来的那些片刻收在一起。照片不排序，也不解释，只是按地点静静摊开。</p>
 
       <dl class="about__meta">
         <div><dt>Contact</dt><dd><a href="mailto:hi@aricelliot.com">hi@aricelliot.com</a></dd></div>
-        <div><dt>Instagram</dt><dd><a href="https://instagram.com/aricelliot" target="_blank" rel="noopener">@aricelliot</a></dd></div>
+        <div><dt>Instagram</dt><dd><a href="https://instagram.com/aricelliot" target="_blank" rel="noopener me">@aricelliot</a></dd></div>
         <div><dt>Prints</dt><dd>收藏级微喷，可按需询问</dd></div>
       </dl>
 
@@ -1298,6 +1422,9 @@ body.is-about .c-scroll{ opacity: 0; }
     p.thumb = p.grid;            /* 兼容旧引用 */
   });
 
+  var BASE_TITLE = 'Aric Elliot — 高原影像索引 · ' + CATS.join(' / ') +
+    '（' + PHOTOS.length + ' 张）';
+
   /* --------------------------------------------------------------- elements */
 
   var track = document.getElementById('track');
@@ -1322,6 +1449,11 @@ body.is-about .c-scroll{ opacity: 0; }
   var about = document.getElementById('about');
   var modeGrid = document.getElementById('modeGrid');
   var modeFull = document.getElementById('modeFull');
+  var headerEl = document.querySelector('.l-header');
+  var hudModeEl = document.querySelector('.hud-mode');
+  var introRoot = document.getElementById('intro');
+  var brandEl = document.getElementById('brand');
+  var navCloseEl = document.getElementById('navClose');
 
   function isMobile() { return window.matchMedia('(max-width: 760px)').matches; }
 
@@ -1345,6 +1477,10 @@ body.is-about .c-scroll{ opacity: 0; }
   var wallCells = {};       // photo index -> cell element on the opening wall
   var swapTimer = 0;
   var isIntro = false;
+  var booted = false;
+  var lastCatOpener = null;
+  var aboutOpener = null;
+  var pendingDetailHost = null;
 
   function buildIndex() {
     track.innerHTML = '';
@@ -1358,6 +1494,7 @@ body.is-about .c-scroll{ opacity: 0; }
         var s = document.createElement('section');
         s.className = 'cover-sec';
         s.dataset.s = si;
+        if (copy > 0) s.setAttribute('aria-hidden', 'true');
 
         /* B2: 桌面上也保留分类标签（不再 display:none） */
         var title = document.createElement('h2');
@@ -1365,6 +1502,14 @@ body.is-about .c-scroll{ opacity: 0; }
         title.textContent = sec.cat;
         title.dataset.n = sec.items.length;
         s.appendChild(title);
+
+        if (copy === 0) {
+          var more = document.createElement('a');
+          more.className = 'sec-more';
+          more.href = '#/' + SLUGS[sec.cat];
+          more.textContent = '查看全部 ' + sec.items.length + ' 张';
+          s.appendChild(more);
+        }
 
         var wall = document.createElement('div');
         wall.className = 'wall';
@@ -1387,10 +1532,15 @@ body.is-about .c-scroll{ opacity: 0; }
             var cell = document.createElement('figure');
             cell.className = 'cell';
             cell.dataset.i = p.i;
-            cell.setAttribute('role', 'button');
-            /* F1: 漫游 tabindex —— 整面墙只有一个 Tab 停留点 */
-            cell.setAttribute('tabindex', (copy === 0 && si === 0 && c === 0 && r === 0) ? '0' : '-1');
-            cell.setAttribute('aria-label', p.cat + '，第 ' + at + ' 张，' + (p.year || '') + ' 年');
+            if (copy === 0) {
+              cell.setAttribute('role', 'button');
+              /* F1: 漫游 tabindex —— 整面墙只有一个 Tab 停留点 */
+              cell.setAttribute('tabindex', (si === 0 && c === 0 && r === 0) ? '0' : '-1');
+              cell.setAttribute('aria-haspopup', 'dialog');
+              cell.setAttribute('aria-label',
+                p.cat + '，第 ' + at + ' 张，共 ' + sec.items.length + ' 张' +
+                (p.year ? '，' + p.year + ' 年' : ''));
+            }
             cell.style.setProperty('--d', (si * 40 + c * 70 + r * 46) + 'ms');
             /* A3: 主色占位，图没到也不至于整面空白 */
             cell.style.setProperty('--ph', p.c || '#dedbd2');
@@ -1398,6 +1548,7 @@ body.is-about .c-scroll{ opacity: 0; }
             var img = document.createElement('img');
             img.alt = '';
             img.decoding = 'async';
+            img.loading = 'lazy';
             img.draggable = false;
             img.width = 320;
             img.height = Math.round(320 / p.ar);
@@ -1405,7 +1556,6 @@ body.is-about .c-scroll{ opacity: 0; }
             img.srcset = p.wall + ' 320w, ' + p.grid + ' 640w';
             img.sizes = 'min(150px, 12vw)';
             if (copy === 0) {
-              img.loading = 'lazy';
               img.src = p.wall;
             } else {
               img.dataset.src = p.wall;   /* 第二份等墙面稳定后再请求，命中缓存 */
@@ -1511,6 +1661,7 @@ body.is-about .c-scroll{ opacity: 0; }
     for (var i = 0; i < secs.length; i++) {
       secs[i].classList.toggle('is-near', Number(secs[i].dataset.s) === focused);
     }
+    syncModeButtons(sec);
   }
 
   function setCat(idx, immediate) {
@@ -1677,6 +1828,7 @@ body.is-about .c-scroll{ opacity: 0; }
         /* F1: 漫游 tabindex —— 整组一个 Tab 位，方向键在组内移动 */
         cell.setAttribute('role', 'button');
         cell.setAttribute('tabindex', at === 1 ? '0' : '-1');
+        cell.setAttribute('aria-haspopup', 'dialog');
         cell.setAttribute('aria-label',
           p.cat + '，第 ' + at + ' 张，共 ' + sec.items.length + ' 张' + (p.year ? '，' + p.year + ' 年' : ''));
 
@@ -1687,6 +1839,7 @@ body.is-about .c-scroll{ opacity: 0; }
         var img = document.createElement('img');
         img.alt = '';
         img.decoding = 'async';
+        img.loading = 'lazy';
         img.draggable = false;
         img.width = 640;
         img.height = Math.round(640 / p.ar);
@@ -1758,6 +1911,10 @@ body.is-about .c-scroll{ opacity: 0; }
   function openCatRaw(si) {
     if (view === 'cat' && curCat === si) return;
     if (isOpen) dismissDetail();
+    if (view !== 'cat') {
+      var opener = document.activeElement;
+      if (opener && opener !== document.body) lastCatOpener = opener;
+    }
     view = 'cat';
     curCat = si;
 
@@ -1777,26 +1934,37 @@ body.is-about .c-scroll{ opacity: 0; }
     setCat(si, true);
     catViewTitle.textContent = SECTIONS[si].cat;
     buildGrid(si);
+    catView.scrollTop = 0;
 
     document.body.classList.add('is-cat');
-    catView.setAttribute('aria-hidden', 'false');
-
+    syncOverlayState();
     revealGrid();
 
     modeGrid.classList.remove('is-on');
     modeFull.classList.add('is-on');
+    if (booted) {
+      focusEl(grid.querySelector('.gcell'), null);
+    }
+    if (announcer) {
+      announcer.textContent = '已进入 ' + SECTIONS[si].cat + '，共 ' + SECTIONS[si].items.length + ' 张';
+    }
   }
 
   function closeCatRaw(force) {
     if (view !== 'cat') return;
     if (isOpen && !force) return;
+    var ae = document.activeElement;
+    var focusLost = !ae || ae === document.body || catView.contains(ae) || ae === navCloseEl;
     view = 'index';
 
     document.body.classList.remove('is-cat');
-    catView.setAttribute('aria-hidden', 'true');
+    syncOverlayState();
 
     modeGrid.classList.add('is-on');
     modeFull.classList.remove('is-on');
+    syncModeButtons(SECTIONS[focused] || SECTIONS[0]);
+    if (focusLost) focusEl(lastCatOpener, brandEl);
+    if (announcer) announcer.textContent = '已返回照片墙';
   }
 
   /* --------------------------------------------------------------- detail */
@@ -1842,7 +2010,8 @@ body.is-about .c-scroll{ opacity: 0; }
         var b = document.createElement('button');
         b.className = 'th' + (li === activeLocal ? ' is-on' : '');
         b.type = 'button';
-        b.setAttribute('aria-label', 'Photo ' + (li + 1));
+        b.setAttribute('aria-label', items[li].cat + '，第 ' + (li + 1) + ' 张');
+        if (li === activeLocal) b.setAttribute('aria-current', 'true');
         var im = document.createElement('img');
         im.src = items[li].thumb;
         im.alt = '';
@@ -1853,22 +2022,81 @@ body.is-about .c-scroll{ opacity: 0; }
     }
   }
 
-  /* F3: 打开对话框时把背景移出无障碍树，关闭时还原 */
-  var backgroundEls = [
-    document.getElementById('stage'),
-    document.getElementById('hudCat'),
-    document.getElementById('catView'),
-    document.getElementById('spot')
-  ];
   var lastFocus = null;
 
-  function setBackgroundInert(on) {
-    for (var i = 0; i < backgroundEls.length; i++) {
-      var el = backgroundEls[i];
-      if (!el) continue;
-      if (on) el.setAttribute('inert', '');
-      else el.removeAttribute('inert');
+  function setInert(el, on) {
+    if (!el) return;
+    if (on) el.setAttribute('inert', '');
+    else el.removeAttribute('inert');
+  }
+
+  function focusEl(el, fallback) {
+    if (el && document.contains(el)) {
+      try { el.focus({ preventScroll: true }); }
+      catch (e) { try { el.focus(); } catch (e2) {} }
+      if (document.activeElement === el) return true;
     }
+    if (fallback && fallback !== el && document.contains(fallback)) {
+      try { fallback.focus({ preventScroll: true }); } catch (e3) {}
+      return document.activeElement === fallback;
+    }
+    return false;
+  }
+
+  function syncTitle() {
+    var t = BASE_TITLE;
+    if (about.classList.contains('is-open')) {
+      t = '关于 — Aric Elliot';
+    } else if (isOpen && current >= 0) {
+      var p = PHOTOS[current];
+      var sec = SECTIONS[secOf(current)];
+      var local = sec.items.indexOf(p);
+      t = p.cat + ' · ' + pad2(local + 1) + ' / ' + pad2(sec.items.length) + ' — Aric Elliot';
+    } else if (view === 'cat' && curCat >= 0) {
+      t = SECTIONS[curCat].cat + ' · ' + SECTIONS[curCat].items.length + ' 张 — Aric Elliot';
+    }
+    if (document.title !== t) document.title = t;
+  }
+
+  function syncModeButtons(sec) {
+    var inCat = view === 'cat';
+    modeGrid.setAttribute('aria-label', inCat ? '返回照片墙' : '回到照片墙起点');
+    modeGrid.title = inCat ? '返回照片墙' : '回到照片墙起点';
+    if (sec) {
+      var label = inCat ? '打开网格中间的照片' : '进入「' + sec.cat + '」分类';
+      modeFull.setAttribute('aria-label', label);
+      modeFull.title = label;
+    }
+  }
+
+  /* One state manager for every overlay. aria-hidden alone does not stop
+     Tab / screen readers; inert does. Anything hidden gets both. */
+  function syncOverlayState() {
+    var aboutOpen = about.classList.contains('is-open');
+    var catOpen = view === 'cat';
+    setInert(stage, isIntro || catOpen || isOpen || aboutOpen);
+    setInert(catView, isIntro || !catOpen || isOpen || aboutOpen);
+    setInert(hudCat, isIntro || isOpen || aboutOpen);
+    setInert(hudModeEl, isIntro || isOpen || aboutOpen);
+    setInert(detail, !isOpen || aboutOpen);
+    setInert(about, !aboutOpen);
+    setInert(introRoot, !isIntro);
+    setInert(headerEl, isIntro);
+    introRoot.setAttribute('aria-hidden', isIntro ? 'false' : 'true');
+    catView.setAttribute('aria-hidden',
+      (catOpen && !isOpen && !aboutOpen && !isIntro) ? 'false' : 'true');
+    detail.setAttribute('aria-hidden', (isOpen && !aboutOpen) ? 'false' : 'true');
+    about.setAttribute('aria-hidden', aboutOpen ? 'false' : 'true');
+    syncTitle();
+  }
+
+  function restoreDetailFocus() {
+    if (!lastFocus) return;
+    var ae = document.activeElement;
+    var lost = !ae || ae === document.body || detail.contains(ae) || ae === navCloseEl;
+    var target = lastFocus;
+    lastFocus = null;
+    if (lost) focusEl(target, brandEl);
   }
 
   function placePhoto(el, x, y, w, h, sx, sy) {
@@ -1886,6 +2114,11 @@ body.is-about .c-scroll{ opacity: 0; }
     dPlace.parentNode.hidden = !p.place;   /* 数据里没有地点就不占位 */
     dCount.textContent = txt;
     if (dNavCount) dNavCount.textContent = txt;
+  }
+
+  function photoLabel(p, local, total) {
+    return p.cat + '，第 ' + (local + 1) + ' 张，共 ' + total + ' 张' +
+      (p.year ? '，' + p.year + ' 年' : '');
   }
 
   function hideTop() {
@@ -1930,10 +2163,11 @@ body.is-about .c-scroll{ opacity: 0; }
     var local = sec.items.indexOf(p);
     var r = fitRect(p.ar);
 
-    lastFocus = document.activeElement;
+    lastFocus = host || document.activeElement;
 
     dPhoto.src = p.view;
-    dPhoto.alt = p.cat + ' · ' + (p.year || '') + ' · 第 ' + (local + 1) + ' 张';
+    dPhoto.alt = photoLabel(p, local, sec.items.length);
+    detail.setAttribute('aria-label', p.cat + ' · 照片详情');
     paintMeta(p, local, sec);
     buildRail(sec, local);
     hideTop();
@@ -1946,9 +2180,8 @@ body.is-about .c-scroll{ opacity: 0; }
     dPhoto.classList.add('is-visible');
 
     detail.classList.add('is-open');
-    detail.setAttribute('aria-hidden', 'false');
     document.body.classList.add('is-detail');
-    setBackgroundInert(true);
+    syncOverlayState();
 
     void dPhoto.offsetWidth;
 
@@ -2015,7 +2248,6 @@ body.is-about .c-scroll{ opacity: 0; }
     }
 
     document.body.classList.remove('is-detail');
-    detail.setAttribute('aria-hidden', 'true');
 
     window.setTimeout(function () {
       detail.classList.remove('is-open');
@@ -2026,15 +2258,11 @@ body.is-about .c-scroll{ opacity: 0; }
       dPhoto.style.opacity = '';
       dPhoto.style.transition = 'none';
       hideTop();
-      setBackgroundInert(false);
       current = -1;
       isOpen = false;
       closing = false;
-      /* F3: 焦点回到来源那张图 */
-      if (lastFocus && document.contains(lastFocus)) {
-        lastFocus.focus({ preventScroll: true });
-        lastFocus = null;
-      }
+      syncOverlayState();
+      restoreDetailFocus();
     }, 780);
   }
 
@@ -2053,10 +2281,11 @@ body.is-about .c-scroll{ opacity: 0; }
       dPhoto.style.opacity = '';
       dPhoto.style.transition = 'none';
       hideTop();
-      setBackgroundInert(false);
       current = -1;
       isOpen = false;
       closing = false;
+      syncOverlayState();
+      restoreDetailFocus();
     };
 
     detail.classList.remove('is-ready');
@@ -2064,7 +2293,6 @@ body.is-about .c-scroll{ opacity: 0; }
     dPhoto.style.transition = 'opacity .4s var(--ease-soft)';
     dPhoto.style.opacity = '0';
     document.body.classList.remove('is-detail');
-    detail.setAttribute('aria-hidden', 'true');
 
     window.setTimeout(finish, 440);
   }
@@ -2077,7 +2305,14 @@ body.is-about .c-scroll{ opacity: 0; }
 
     current = p.i;
     paintMeta(p, local, sec);
+    var railFocused = dRail.contains(document.activeElement);
     buildRail(sec, local);
+    if (railFocused) {
+      var railOn = dRail.querySelector('.th.is-on');
+      if (railOn) focusEl(railOn, null);
+    }
+    detail.setAttribute('aria-label', p.cat + ' · 照片详情');
+    syncTitle();
     hideTop();
 
     var token = ++stepToken;
@@ -2088,7 +2323,7 @@ body.is-about .c-scroll{ opacity: 0; }
     window.setTimeout(function () {
       if (token !== stepToken || !isOpen) return;
       dPhoto.src = p.view;
-      dPhoto.alt = p.cat + ' · ' + (p.year || '') + ' · 第 ' + (local + 1) + ' 张';
+      dPhoto.alt = photoLabel(p, local, sec.items.length);
       var r = fitRect(p.ar);
       placePhoto(dPhoto, r.x, r.y, r.w, r.h, 1, 1);
       dPhoto.style.transition = 'opacity .34s var(--ease-soft)';
@@ -2161,6 +2396,8 @@ body.is-about .c-scroll{ opacity: 0; }
   /* B1: 所有 UI 变化都从这里发生，地址是唯一真相 */
   function applyRoute() {
     var r = readRoute();
+    var host = pendingDetailHost;
+    pendingDetailHost = null;
     if (r.v === 'index') {
       closeAboutRaw();
       dismissDetail();
@@ -2179,7 +2416,7 @@ body.is-about .c-scroll{ opacity: 0; }
       var item = SECTIONS[r.si].items[r.n - 1];
       if (item && (!isOpen || current !== item.i)) {
         if (view === 'cat' && curCat !== r.si) openCatRaw(r.si);
-        openDetailRaw(item.i, cellFor(item.i));
+        openDetailRaw(item.i, host || cellFor(item.i));
       }
       return;
     }
@@ -2190,33 +2427,120 @@ body.is-about .c-scroll{ opacity: 0; }
 
   window.addEventListener('hashchange', applyRoute);
 
+  function setRoving(root, selector, active) {
+    var cells = root.querySelectorAll(selector);
+    for (var i = 0; i < cells.length; i++) {
+      cells[i].setAttribute('tabindex', cells[i] === active ? '0' : '-1');
+    }
+  }
+
+  /* Direction-aware roving focus. Geometry (not column counts) keeps arrows
+     correct on desktop columns and on the mobile 2-column grid alike. */
+  function spatialNext(list, current, key, wrap) {
+    var dxDir = 0, dyDir = 0;
+    if (key === 'ArrowLeft') dxDir = -1;
+    else if (key === 'ArrowRight') dxDir = 1;
+    else if (key === 'ArrowUp') dyDir = -1;
+    else if (key === 'ArrowDown') dyDir = 1;
+    else return null;
+
+    var cur = current.getBoundingClientRect();
+    var cx = cur.left + cur.width / 2;
+    var cy = cur.top + cur.height / 2;
+    var best = null, bestScore = Infinity;
+    var i, c, r, dx, dy, primary, perp, score;
+    for (i = 0; i < list.length; i++) {
+      c = list[i];
+      if (c === current) continue;
+      r = c.getBoundingClientRect();
+      dx = r.left + r.width / 2 - cx;
+      dy = r.top + r.height / 2 - cy;
+      primary = dx * dxDir + dy * dyDir;
+      if (primary <= 2) continue;
+      perp = Math.abs(dx * dyDir - dy * dxDir);
+      score = primary + perp * 2.2;
+      if (score < bestScore) { bestScore = score; best = c; }
+    }
+    if (best || !wrap) return best;
+
+    for (i = 0; i < list.length; i++) {
+      c = list[i];
+      if (c === current) continue;
+      r = c.getBoundingClientRect();
+      dx = r.left + r.width / 2 - cx;
+      dy = r.top + r.height / 2 - cy;
+      primary = dx * dxDir + dy * dyDir;
+      if (primary >= -2) continue;
+      perp = Math.abs(dx * dyDir - dy * dxDir);
+      /* primary is negative here: more negative = farther to the opposite
+         edge, which is what wrapping to the other end of the wall means. */
+      score = primary + perp * 2.2;
+      if (score < bestScore) { bestScore = score; best = c; }
+    }
+    return best;
+  }
+
+  function revealWallCategory(photoIndex) {
+    if (isMobile() || !W || !offsets.length) return;
+    var si = secOf(photoIndex);
+    var sw = (si + 1 < offsets.length ? offsets[si + 1] : W) - offsets[si];
+    var desired = offsets[si] + sw / 2 - window.innerWidth / 2;
+    var cur = ((target % W) + W) % W;
+    var delta = desired - cur;
+    delta = ((delta + W / 2) % W + W) % W - W / 2;
+    target += delta;
+  }
+
   /* ---------------------------------------------------------------- events */
 
   track.addEventListener('click', function (e) {
     if (isIntro) return;
+    var more = e.target.closest('.sec-more');
+    if (more) { lastCatOpener = more; return; }
     var cell = e.target.closest('.cell');
     if (!cell || dragMoved) return;
+    if (cell.getAttribute('role') === 'button') {
+      setRoving(track, '.cell[role="button"]', cell);
+    }
+    pendingDetailHost = cell;
     navTo(photoRoute(Number(cell.dataset.i)));
   });
 
   track.addEventListener('keydown', function (e) {
-    var cell = e.target.closest('.cell');
+    var cell = e.target.closest('.cell[role="button"]');
     if (!cell) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
+      setRoving(track, '.cell[role="button"]', cell);
+      pendingDetailHost = cell;
       navTo(photoRoute(Number(cell.dataset.i)));
+      return;
+    }
+    var next = spatialNext(track.querySelectorAll('.cell[role="button"]'), cell, e.key, true);
+    if (!next) return;
+    e.preventDefault();
+    setRoving(track, '.cell[role="button"]', next);
+    if (isMobile()) {
+      next.focus({ preventScroll: true });
+      next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    } else {
+      revealWallCategory(Number(next.dataset.i));
+      next.focus({ preventScroll: true });
     }
   });
 
   /* B3: 分类名现在是真正的按钮 */
   document.getElementById('catOpen').addEventListener('click', function () {
     if (isIntro) return;
+    lastCatOpener = this;
     navTo(catRoute(focused));
   });
 
   grid.addEventListener('click', function (e) {
     var cell = e.target.closest('.gcell');
     if (!cell) return;
+    setRoving(grid, '.gcell', cell);
+    pendingDetailHost = cell;
     navTo(photoRoute(Number(cell.dataset.i)));
   });
 
@@ -2226,42 +2550,23 @@ body.is-about .c-scroll{ opacity: 0; }
     if (!cell) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
+      setRoving(grid, '.gcell', cell);
+      pendingDetailHost = cell;
       navTo(photoRoute(Number(cell.dataset.i)));
       return;
     }
-    /* 网格是「按列」追加的：一列 5 个，所以上下 ±1、左右 ±5 */
-    var stepMap = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 5, ArrowLeft: -5 };
-    var d = stepMap[e.key];
-    if (!d) return;
-    var all = Array.prototype.slice.call(grid.querySelectorAll('.gcell'));
-    var idx = all.indexOf(cell);
-    var next = all[idx + d];
+    var next = spatialNext(grid.querySelectorAll('.gcell'), cell, e.key, false);
     if (!next) return;
     e.preventDefault();
-    cell.setAttribute('tabindex', '-1');
-    next.setAttribute('tabindex', '0');
-    next.focus();
-  });
-
-  /* 墙面同样用方向键漫游 */
-  track.addEventListener('keydown', function (e) {
-    var cell = e.target.closest('.cell');
-    if (!cell) return;
-    var stepMap = { ArrowRight: 5, ArrowLeft: -5, ArrowDown: 1, ArrowUp: -1 };
-    var d = stepMap[e.key];
-    if (!d) return;
-    var all = Array.prototype.slice.call(track.querySelectorAll('.cell'));
-    var idx = all.indexOf(cell);
-    var next = all[idx + d];
-    if (!next) return;
-    e.preventDefault();
-    cell.setAttribute('tabindex', '-1');
-    next.setAttribute('tabindex', '0');
-    next.focus();
-    next.scrollIntoView({ block: 'nearest', inline: 'center' });
+    setRoving(grid, '.gcell', next);
+    next.focus({ preventScroll: true });
+    if (isMobile()) next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 
   dPhoto.addEventListener('click', function () { back(); });
+  detail.addEventListener('click', function (e) {
+    if (e.target === detail) back();
+  });
 
   /* B1: 关闭 = 地址回退一层，和浏览器返回键一致 */
   function back() {
@@ -2357,18 +2662,34 @@ body.is-about .c-scroll{ opacity: 0; }
     var cell = e.target.closest('.gcell');
     if (cell) preloadFull(cell);
   });
+  track.addEventListener('focusin', function (e) {
+    var cell = e.target.closest('.cell');
+    if (cell) preloadFull(cell);
+  });
+  grid.addEventListener('focusin', function (e) {
+    var cell = e.target.closest('.gcell');
+    if (cell) preloadFull(cell);
+  });
 
   /* ----------------------------------------------------------------- about */
 
   function openAboutRaw() {
+    if (about.classList.contains('is-open')) return;
+    var ae = document.activeElement;
+    aboutOpener = (ae && ae !== document.body) ? ae : document.getElementById('navAbout');
     about.classList.add('is-open');
-    about.setAttribute('aria-hidden', 'false');
     document.body.classList.add('is-about');
+    syncOverlayState();
+    focusEl(about, null);
   }
   function closeAboutRaw() {
+    if (!about.classList.contains('is-open')) return;
+    var ae = document.activeElement;
+    var focusLost = !ae || ae === document.body || about.contains(ae) || ae === navCloseEl;
     about.classList.remove('is-open');
-    about.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('is-about');
+    syncOverlayState();
+    if (focusLost) focusEl(aboutOpener, brandEl);
   }
 
   document.getElementById('navAbout').addEventListener('click', function (e) { e.preventDefault(); navTo('/about'); });
@@ -2484,9 +2805,15 @@ body.is-about .c-scroll{ opacity: 0; }
 
   function endIntro() {
     if (!isIntro) return;
+    var focusWasInside = intro.contains(document.activeElement);
     isIntro = false;
     document.body.classList.remove('is-intro');
     intro.classList.add('is-out');
+    syncOverlayState();
+    if (focusWasInside) {
+      var firstCell = track.querySelector('.cell[role="button"]');
+      focusEl(firstCell, brandEl);
+    }
     window.setTimeout(function () { intro.style.display = 'none'; }, 700);
   }
 
@@ -2512,35 +2839,44 @@ body.is-about .c-scroll{ opacity: 0; }
     var seen = false;
     var deep = readRoute().v !== 'index';
     try { seen = sessionStorage.getItem('ae:intro') === '1'; } catch (e) {}
+    var play = !(reduced || seen || deep);
+
+    /* A1: 同一会话看过一次、系统要求减弱动效、或直接深链进来，都不再放开场 */
+    if (!play) {
+      tilt.style.transition = 'none';
+      tilt.style.transform = 'none';
+      tilt.style.filter = 'none';
+      pos = target = 0;
+      revealWall();
+      hydrateDeferred();
+      intro.style.display = 'none';
+      isIntro = false;
+      document.body.classList.remove('is-intro');
+      syncOverlayState();
+      return;
+    }
 
     /* the wall waits below the fold, slightly turned and out of focus */
     W && (pos = target = W * 0.55);
     tilt.style.transform = 'translate3d(-4vw, 16vh, 0) rotate(-4deg) scale(1.05)';
     tilt.style.filter = 'blur(7px)';
 
-    /* A1: 同一会话看过一次、系统要求减弱动效、或直接深链进来，都不再放开场 */
-    if (reduced || seen || deep) {
-      tilt.style.transition = 'none';
-      tilt.style.transform = 'none';
-      tilt.style.filter = 'none';
-      revealWall();
-      hydrateDeferred();
-      intro.style.display = 'none';
-      isIntro = false;
-      document.body.classList.remove('is-intro');
-      return;
-    }
-
     try { sessionStorage.setItem('ae:intro', '1'); } catch (e) {}
 
     isIntro = true;
     document.body.classList.add('is-intro');
+    syncOverlayState();
 
-    bindLoaded(introPhoto, introPhoto.querySelector('img'));
+    var heroImg = introPhoto.querySelector('img');
+    if (heroImg && !heroImg.getAttribute('src')) {
+      if (heroImg.getAttribute('data-srcset')) heroImg.srcset = heroImg.getAttribute('data-srcset');
+      if (heroImg.getAttribute('data-src')) heroImg.src = heroImg.getAttribute('data-src');
+    }
+    bindLoaded(introPhoto, heroImg);
 
     /* two full passes of the letter roll, then the cover leaves upward */
     startRoll();
-    introTimers.push(window.setTimeout(function () { intro.classList.add('is-armed'); }, 1000));
+    introTimers.push(window.setTimeout(function () { intro.classList.add('is-armed'); }, 600));
     introTimers.push(window.setTimeout(startRoll, ROLL_CYCLE + 90));
     introTimers.push(window.setTimeout(function () {
       intro.classList.add('is-zoom');
@@ -2566,6 +2902,7 @@ body.is-about .c-scroll{ opacity: 0; }
   buildMark();
   runIntro();
   applyRoute();
+  booted = true;
 
   var resizeTimer = 0;
   window.addEventListener('resize', function () {

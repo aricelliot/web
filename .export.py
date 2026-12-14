@@ -87,14 +87,16 @@ json.dump(manifest, open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-
           ensure_ascii=False, indent=1)
 print("TOTAL", len(manifest))
 
-# 开场 hero：1600 宽，只出一张
+# 开场 hero：800 / 1200 / 1600 三档（intro 按视口与 DPR 选档）
 hero_src = os.path.join(SRC, "年", "DSC_3819.jpg")
-hi = ImageOps.exif_transpose(Image.open(hero_src)).convert("RGB")
-hi.thumbnail((1600, 1600), Image.LANCZOS)
-hi.save(os.path.join(OUT, "hero", "nian-14-1600.jpg"), "JPEG", quality=74,
-        optimize=True, progressive=True)
+hero_full = ImageOps.exif_transpose(Image.open(hero_src)).convert("RGB")
+for hero_w in (800, 1200, 1600):
+    hi = hero_full.copy()
+    hi.thumbnail((hero_w, hero_w), Image.LANCZOS)
+    hi.save(os.path.join(OUT, "hero", "nian-14-%d.jpg" % hero_w), "JPEG", quality=74,
+            optimize=True, progressive=True)
 # og 图 1200x630
-og = ImageOps.fit(ImageOps.exif_transpose(Image.open(hero_src)).convert("RGB"), (1200, 630), Image.LANCZOS)
+og = ImageOps.fit(hero_full, (1200, 630), Image.LANCZOS)
 os.makedirs(os.path.join(OUT, "og"), exist_ok=True)
 og.save(os.path.join(OUT, "og", "og-1200x630.jpg"), "JPEG", quality=80, optimize=True, progressive=True)
 print("hero + og done")

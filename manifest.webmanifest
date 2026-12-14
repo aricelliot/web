@@ -1,6 +1,9 @@
 {
  "name": "Aric Elliot — 高原影像索引",
  "short_name": "Aric Elliot",
+ "description": "Aric Elliot 的摄影索引：年、西藏、贵州、青海与桂林的 70 张影像。",
+ "lang": "zh-CN",
+ "dir": "ltr",
  "start_url": "./",
  "display": "standalone",
  "background_color": "#e7e5de",

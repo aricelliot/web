@@ -2,23 +2,153 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>找不到这一页 — Aric Elliot</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e7e5de">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e7e5de'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='%23252726' stroke-width='1.2'/%3E%3C/svg%3E">
 <style>
-html,body{height:100%;margin:0}
-body{
-  background:#e7e5de;color:#252726;
-  font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,sans-serif;
-  display:grid;place-content:center;gap:18px;padding:32px;box-sizing:border-box;
+:root{
+  --bg:#e7e5de;
+  --ink:#252726;
+  --ink-2:rgba(37,39,38,.78);
+  --ink-3:rgba(37,39,38,.68);
+  --hair:rgba(37,39,38,.18);
+  --accent:#9a4a2f;
+  --pad:clamp(20px,4.5vw,64px);
+  --ease:cubic-bezier(.22,.61,.16,1);
 }
-h1{font-size:clamp(48px,12vw,120px);font-weight:500;margin:0;letter-spacing:0;line-height:1}
-p{margin:0;color:rgba(37,39,38,.72);font-size:14px;letter-spacing:.04em}
-a{color:inherit;border-bottom:1px solid rgba(37,39,38,.3);text-decoration:none}
-a:hover{border-color:#252726}
+*{ box-sizing:border-box; }
+html,body{ min-height:100%; margin:0; }
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC",
+    "Source Han Sans SC","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:14px;
+  line-height:1.7;
+  font-synthesis-weight:none;
+  -webkit-font-smoothing:antialiased;
+}
+a{ color:inherit; text-decoration:none; }
+:focus-visible{ outline:2px solid var(--accent); outline-offset:4px; }
+header{ padding:var(--pad); }
+.brand{
+  display:inline-block;
+  font-size:15px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  line-height:1;
+  padding:12px 0;
+  margin:-12px 0;
+}
+main{
+  flex:1;
+  width:100%;
+  max-width:76em;
+  margin:0 auto;
+  padding:0 var(--pad) var(--pad);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.eyebrow{
+  margin:0 0 18px;
+  color:var(--ink-3);
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.18em;
+}
+h1{
+  margin:0;
+  font-size:clamp(84px,22vw,280px);
+  font-weight:500;
+  line-height:.82;
+  letter-spacing:-.02em;
+}
+.lead{
+  max-width:26em;
+  margin:clamp(22px,4vw,42px) 0 0;
+  color:var(--ink-2);
+  font-size:clamp(15px,1.15vw,18px);
+  line-height:1.85;
+}
+.back{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  align-self:flex-start;
+  min-height:44px;
+  margin-top:26px;
+  border-bottom:1px solid var(--ink);
+  font-size:14px;
+  font-weight:500;
+  transition:color .2s var(--ease),border-color .2s var(--ease);
+}
+.back:hover{ color:var(--accent); border-color:var(--accent); }
+.back svg{ transition:transform .25s var(--ease); }
+.back:hover svg{ transform:translateX(4px); }
+nav{
+  margin-top:clamp(40px,7vw,76px);
+  padding-top:18px;
+  border-top:1px solid var(--hair);
+}
+nav p{
+  margin:0 0 10px;
+  color:var(--ink-3);
+  font-size:11px;
+  letter-spacing:.16em;
+}
+nav ul{
+  display:flex;
+  flex-wrap:wrap;
+  gap:0 22px;
+  margin:0;
+  padding:0;
+  list-style:none;
+  font-size:13px;
+  color:var(--ink-2);
+}
+nav a{ border-bottom:1px solid transparent; }
+nav a:hover{ color:var(--ink); border-color:var(--ink); }
+@media (max-width:760px){
+  main{ justify-content:flex-start; padding-top:8vh; }
+  h1{ font-size:clamp(100px,33vw,180px); }
+  nav ul{ gap:4px 18px; }
+  nav a{ display:inline-block; padding:10px 0; }
+}
 </style>
 </head>
 <body>
-  <h1>404</h1>
-  <p>这一页不在了。<a href="./">回到影像索引</a></p>
+  <header>
+    <a class="brand" href="https://aricelliot.github.io/web/">Aric Elliot</a>
+  </header>
+  <main>
+    <p class="eyebrow">ARIC ELLIOT · 高原影像索引</p>
+    <h1>404</h1>
+    <p class="lead">这一页不在了。也许它被移到了别的光线下，或者从来没有被冲印出来。</p>
+    <a class="back" href="https://aricelliot.github.io/web/">
+      回到影像索引
+      <svg width="15" height="10" viewBox="0 0 15 10" aria-hidden="true">
+        <path d="M0 5h13M9 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+    </a>
+    <nav aria-label="按地点浏览">
+      <p>或者按地点看看</p>
+      <ul>
+        <li><a href="https://aricelliot.github.io/web/#/nian">年</a></li>
+        <li><a href="https://aricelliot.github.io/web/#/xizang">西藏</a></li>
+        <li><a href="https://aricelliot.github.io/web/#/guizhou">贵州</a></li>
+        <li><a href="https://aricelliot.github.io/web/#/qinghai">青海</a></li>
+        <li><a href="https://aricelliot.github.io/web/#/guilin">桂林</a></li>
+        <li><a href="https://aricelliot.github.io/web/#/about">关于</a></li>
+      </ul>
+    </nav>
+  </main>
 </body>
 </html>
