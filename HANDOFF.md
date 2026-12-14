@@ -1,0 +1,464 @@
+# PROJECT HANDOFF — Aric Elliot · 高原影像索引
+
+> 交接文档 · 生成于 2026-12-14
+> 面向：接手的 AI 开发代理 / 工程师
+> 请先通读「§0 30 秒速览」与「§12 已知坑」，其余按需查阅。
+
+---
+
+## §0 30 秒速览
+
+| 项 | 值 |
+|---|---|
+| 项目性质 | 单人摄影作品集**单页网站**（无框架、无构建、无依赖） |
+| 核心文件 | `index.html`（2569 行 / ~83KB，内联全部 CSS + JS） |
+| 图片来源 | `photos/` 下 56 张照片 × 5 档尺寸 + `manifest.json` |
+| 站名 | **Aric Elliot**（作者名）；中文副题「高原影像索引」 |
+| 线上地址 | https://aricelliot.github.io/web/ （GitHub Pages，公开） |
+| 仓库 | https://github.com/aricelliot/web （public，分支 `master`） |
+| 本地路径 | `E:\github\web` |
+| 部署方式 | push 到 GitHub → Pages 自动重建（无需 CI 配置） |
+| 原始素材 | `照片素材/`（685MB，**.gitignore 排除**，可用 `.export.py` 重新生成 `photos/`） |
+
+**一句话**：这是一个"照片墙即网站"的作品集 —— 首页是 4 个地域分类的横向无限滚动照片墙，点封面进入分类网格，点照片全屏查看，全部动画手写，零第三方库。
+
+---
+
+## §1 硬性技术约束（接手前必须知道）
+
+1. **单文件架构**：所有 HTML / CSS / JS 都在 `index.html` 一个文件里。**不要拆成多文件**——这是刻意的决定（GitHub Pages 无法自定义缓存头，单文件少两次请求）。若确需拆分，先和用户确认。
+2. **零依赖**：没有 npm / package.json / bundler。浏览器直接打开就能跑。不要引入 React、Vue、GSAP、Three.js 等。
+3. **纯静态**：没有后端、没有数据库、没有接口。数据全在 `index.html` 的 `PHOTOS` 数组里（由 `photos/manifest.json` 派生，二者需保持一致）。
+4. **中文优先的排版**：字体栈系统中文优先，`font-synthesis-weight: none`（避免中文字被合成加粗）。中文标题字距归零，拉丁文保留负字距。
+5. **无障碍是硬指标**：全站过 WCAG AA 对比度，键盘可达，`prefers-reduced-motion` 有降级。改样式/交互时必须维持。
+
+---
+
+## §2 目录结构
+
+```
+E:\github\web\
+├── index.html              # 全部页面（HTML + CSS + JS），核心文件
+├── 404.html                # 独立 404 页（GitHub Pages 自动使用）
+├── robots.txt              # 爬虫规则 + sitemap 指向
+├── sitemap.xml             # 6 条 URL（首页 + 5 个 hash 路由）
+├── manifest.webmanifest    # PWA 清单（name/theme/icons）
+├── icons/                  # 192.png / 512.png / touch-180.png
+├── photos/                 # 网站实际使用的图片（33MB）
+│   ├── wall/   56 张 · 320px 宽 · q76  · 680KB  # 首页墙面格子
+│   ├── grid/   56 张 · 640px 宽 · q78  · 2.0MB  # 分类页网格
+│   ├── view/   56 张 · 1400px 宽 · q80 · 8.0MB  # 详情首帧
+│   ├── full/   56 张 · 2200px 宽 · q85 · 22MB   # 放大 / 下载
+│   ├── hero/   nian-14-1600.jpg（开场大图，348KB）
+│   ├── og/     og-1200x630.jpg（社交分享封面）
+│   └── manifest.json        # 56 条元数据（见 §3）
+├── .export.py              # 图片批量导出脚本（Pillow）
+├── .gitignore              # 排除 照片素材/、.workbuddy/、.edgeone/、系统文件
+├── 照片素材/                # 685MB 原始 JPG（不入库！）按 年/西藏/贵州/青海 分目录
+└── .workbuddy/memory/      # 项目历史记忆（开发过程、坑、决策），可读
+```
+
+**文件命名规则**：`{分类slug}-{两位序号}.jpg`，如 `nian-01.jpg`、`xizang-15.jpg`、`guizhou-11.jpg`、`qinghai-09.jpg`。序号从 01 开始，每个分类独立编号。
+
+---
+
+## §3 数据模型
+
+### §3.1 manifest.json 条目
+
+```json
+{ "key": "nian-01", "cat": "年", "ar": 1.7778, "w": 6048, "h": 3402, "year": 2026, "c": "#2f2823" }
+```
+
+| 字段 | 含义 | 用途 |
+|---|---|---|
+| `key` | 唯一 id（= 文件名去扩展名） | 拼图片路径、路由 |
+| `cat` | 中文分类名：年 / 西藏 / 贵州 / 青海 | 分组 |
+| `ar` | 宽高比（w/h） | 计算格子尺寸、竖图特殊处理 |
+| `w` `h` | 原图像素尺寸 | 参考（当前 JS 未用，按需） |
+| `year` | EXIF 拍摄年份（可能为 `null`） | 详情页 Year 行；`null` 时该行隐藏 |
+| `c` | 原图缩到 1px 的平均色（hex） | 图片未加载时的占位色（`--ph`） |
+
+### §3.2 分类与数量
+
+| cat | slug | 数量 |
+|---|---|---|
+| 年 | `nian` | 15 |
+| 西藏 | `xizang` | 15 |
+| 贵州 | `guizhou` | 11 |
+| 青海 | `qinghai` | 15 |
+| **合计** | | **56** |
+
+> 注意：贵州只有 11 张（`guizhou-05` 是唯一竖幅，ar≈0.667；`guizhou-08/10/11` 为 3:2 而非 16:9）。
+
+### §3.3 JS 侧数据
+
+`index.html` 里 `var PHOTOS = [...]`（约 1205–1275 行）是**手写的 manifest 副本**（省掉一次 fetch，避免 FOUC）。**改照片必须同时改两处**：`photos/manifest.json` 和 `index.html` 的 `PHOTOS` 数组。
+
+派生常量（约 1277–1310 行）：
+```js
+var CATS  = ['年','西藏','贵州','青海'];
+var WALL  = 'photos/wall/';   // 320
+var GRID  = 'photos/grid/';   // 640
+var VIEW  = 'photos/view/';   // 1400
+var FULL  = 'photos/full/';   // 2200
+var COVERS = { '年':'nian-10', '西藏':'xizang-07', '贵州':'guizhou-01', '青海':'qinghai-09' };
+// 分类封面（首页进入各分类时飞向的那张图）
+```
+
+---
+
+## §4 页面结构与状态机
+
+### §4.1 四层视图
+
+| 层 | DOM 元素 | 说明 |
+|---|---|---|
+| 开场 | `.intro` / `#introStage` / `#introMark` | 全屏字标「Aric Elliot」+ hero 图，仅首次进站播放 |
+| 首页墙面 | `#stage` / `#track` | 4 分类段横向无限滚动照片墙 |
+| 分类网格 | `#catView` / `#grid` | 单分类照片网格（3 列桌面 / 2 列移动） |
+| 详情 | `#detail` / `#detailPhoto` / `#detailTop` | 全屏查看单张 + 缩略导轨 |
+| 关于 | `#about` | 半屏浮层 |
+
+### §4.2 状态机
+
+```js
+var view = 'index' | 'cat';   // 主状态
+```
+叠加状态用 `<body>` 的 class 表示：
+- `is-cat` — 处于分类网格
+- `is-detail` — 详情打开
+- `is-about` — 关于打开
+
+**导航栏随状态切换**：文字在两套之间切换（`Work/About` ↔ `Close`，见 `.nav` 内 `#navWork` / `#navAbout` / `#navClose`）。
+
+### §4.3 Hash 路由（B1 重构后）
+
+| URL | 含义 |
+|---|---|
+| `#/` | 首页墙面 |
+| `#/nian` | 年 · 分类网格 |
+| `#/nian/12` | 年 · 第 12 张详情 |
+| `#/about` | 关于 |
+
+规则：
+- 所有 UI 操作走 `navTo(hash)` → 浏览器 history → `applyRoute()` 统一执行。
+- 内部函数带 `Raw` 后缀（`openCatRaw` / `openDetailRaw`），只被 `applyRoute` 调用，**UI 层不要直接调 Raw**。
+- 从墙面直接点一张图进详情时，**不为它建分类网格**（性能优化）；返回键走 `location.replace('#')` 回首页。从分类页进的则 `history.back()`。
+- `SLUGS = { '年':'nian','西藏':'xizang','贵州':'guizhou','青海':'qinghai' }`（约 2110 行）。
+
+---
+
+## §5 图片多档策略（E1）
+
+同一张照片导出 5 份（`.export.py` 统一生成）：
+
+| 档 | 最长边 | 质量 | 目录 | 用在哪 |
+|---|---|---|---|---|
+| wall | 320 | 76 | `photos/wall/` | 首页墙面格子（56 张首屏就上墙） |
+| grid | 640 | 78 | `photos/grid/` | 分类页网格 |
+| view | 1400 | 80 | `photos/view/` | 详情打开首帧 |
+| full | 2200 | 85 | `photos/full/` | 详情放大层 / 下载 |
+| hero | 1600 | 74 | `photos/hero/` | 开场大图（仅 `nian-14-1600.jpg` 一张） |
+| og | 1200×630 | 80 | `photos/og/` | 社交分享封面 |
+
+- 全部 `progressive=True, optimize=True`。
+- JS 里用 `srcset` + `sizes` 让浏览器按 DPR/视口选档；详情首帧用 `view`，`full` 加载完后 220ms 淡入替换（修硬切）。
+- **已废弃 `photos/thumb/`**（v11 删除）。JS 里 `p.thumb = p.grid` 只是兼容旧引用，新代码不要再用 `thumb`。
+
+---
+
+## §6 核心函数地图（`index.html`）
+
+> 行号基于当前 `index.html`（2569 行），仅供参考，改动后会漂移。用名字定位更可靠。
+
+### 数据与元素（1202–1310）
+- `PHOTOS` / `CATS` / `WALL|GRID|VIEW|FULL` / `COVERS`
+
+### 首页墙面
+| 行 | 函数 | 职责 |
+|---|---|---|
+| 1334 | `buildIndex()` | 建 4 个 `.cover-sec`，2 份副本（移动端 1 份）做无限循环 |
+| 1414 | `hydrateDeferred()` | `requestIdleCallback` 补第二份副本的图 |
+| 1427 | `revealWall()` | 墙面入场（波浪浮现） |
+| 1432 | `measure()` | 量循环周期 `W`、各段 offset |
+| 1448 | `frame(now)` | rAF 主循环：`pos` 缓动跟随 `target`；脏检查 + 静止降频 4fps |
+| 1491 | `paintCat(sec)` | 写当前分类标题 |
+| 1501 | `setCat(idx)` | 视口中心段落变化 → 切标题（`.is-near`） |
+| 1525 | `announceSettled()` | 滚动停 600ms 才向 `.sr-only` 播报一次 |
+| 1535 | `normDelta(e)` | 归一化 wheel 事件（deltaMode / 主导轴） |
+| 1542 | `onWheel(e)` | 累积 `target`；放行 ctrl/meta/alt/shift；详情态接管翻页 |
+| 1579 | `moveSpot()` | 聚光：写 `.spot` 的 2 个 CSS 变量（径向渐变跟随光标） |
+
+### 分类网格
+| 行 | 函数 | 职责 |
+|---|---|---|
+| 1636 | `buildGrid(si)` | 建分类网格 DOM |
+| 1696 | `sizeGrid()` | 按 ar 算格子尺寸；竖图 `--fh` 取 `min(计算值, 行高*0.9)`（防溢出） |
+| 1725 | `revealGrid()` | 网格波浪浮现 |
+| 1743 | `openCatRaw(si)` | 进入分类 |
+| 1775 | `closeCatRaw(force)` | 退出分类 |
+
+### 详情
+| 行 | 函数 | 职责 |
+|---|---|---|
+| 1798 | `fitRect(ar)` | 算详情图的目标 fit 矩形 |
+| 1812 | `secOf(i)` | 照片索引 → 所属段 seq |
+| 1818 | `buildRail(sec, activeLocal)` | 底部缩略导轨 |
+| 1859 | `placePhoto(...)` | 详情图定位（FLIP 用） |
+| 1865 | `paintMeta(p, local, sec)` | 详情元信息（分类/序号/地点/年份） |
+| 1876 | `hideTop()` | **瞬时**隐藏全尺寸层（关闭时必须先调用，见 §12 坑 ⑨） |
+| 1886 | `openDetailRaw(i, cellEl)` | 打开详情（FLIP 0.9s） |
+| 1952 | `swapToFull(i)` | `view` → `full` 无缝替换 |
+| 1972 | `cellFor(i)` | 照片索引 → 墙面/网格格子（关闭时飞回目标） |
+| 1976 | `closeDetailRaw()` | 关闭详情（回飞 0.7s） |
+| 2028 | `dismissDetail()` | 静默关闭（不飞回，直接 0.4s 淡出；切页时用） |
+| 2057 | `stepTo(local)` | 详情内切换到第 local 张（带 `stepToken` 防异步过期） |
+| 2087 | `step(dir)` | ±1 翻页 |
+
+### 路由
+| 行 | 函数 | 职责 |
+|---|---|---|
+| 2115 | `photoRoute(i)` | 照片 → hash |
+| 2123 | `readRoute()` | 解析当前 hash |
+| 2139 | `navTo(h)` | 统一导航入口（pushState） |
+| 2147 | `applyRoute()` | **唯一执行入口**：按 hash 调各 `Raw` |
+| 2252 | `back()` | 返回 |
+| 2273 | `goHome()` | 回首页 |
+
+### 开场动画
+| 行 | 函数 | 职责 |
+|---|---|---|
+| 2364 | `centerPhoto()` | hero 图居中/缩放基准 |
+| 2418 | `fitMark()` | 量字标宽度反推 font-size（撑满视口 1.045 倍） |
+| 2425 | `buildMark()` | 逐字生成 `.ch`（每字母 3 份副本） |
+| 2445 | `settleWall()` | 墙从下方升起 + 对焦 |
+| 2458 | `glideBack(dur)` | `pos` 横向回位 |
+| 2470 | `endIntro()` | 开场结束收尾 |
+| 2480 | `startRoll()` | 重播整轮滚动 |
+| 2486 | `skipIntro()` | 跳过（按钮/Esc/Enter） |
+| 2495 | `runIntro()` | 开场总调度 |
+
+### 其他
+- `bindLoaded(host, img)`（2101）— **必须用参数化绑定**，别在 for 里闭包共享变量（见 §12 坑 ①）
+- `setBackgroundInert(on)`（1850）— 详情态给底层加 `inert`
+- `preloadFull(el)`（2323）— 悬停 120ms 预热 full
+- `openAboutRaw / closeAboutRaw`（2348 / 2353）
+
+---
+
+## §7 CSS 文件地图
+
+`index.html` 内 `<style>` 按注释分节（`/* ---- 分节名 */`）：
+
+| 行 | 分节 |
+|---|---|
+| 31 | `base` — `:root` CSS 变量、reset |
+| 117 | `header` — 页头导航 |
+| 223 | `index : covers` — 首页墙面 |
+| 358 | `intro (once)` — 开场 |
+| 477 | `category grid` — 分类网格 |
+| 552 | `hud: cat` — 分类 HUD |
+| 652 | `hud: mode` — 视图切换键 |
+| 680 | `scrollbar` — 自定义滚动条 |
+| 702 | `detail` — 详情 |
+| 817 | `about` — 关于 |
+| 883 | `responsive` — 1200 / 760 断点 |
+| 1051 | `prefers-reduced-motion` 降级 |
+
+---
+
+## §8 设计系统（改样式先看这里）
+
+```css
+:root{
+  --bg:   #e7e5de;   /* 纸色底 */
+  --ink:  #252726;   /* 墨色主文字 */
+  --ink-2: rgba(37,39,38,.72);  /* 次级文字（5.33:1，过 AA） */
+  --ink-3: rgba(37,39,38,.55);
+  --hair: rgba(37,39,38,.18);   /* 分隔线 */
+  --accent: #9a4a2f;            /* 唯一的强调色：仅用于「当前状态/焦点」，不做装饰 */
+
+  /* 动效预算（统一收在这里，改速度只改这里） */
+  --t-hover: 180ms;  --t-ui: 260ms;  --t-enter: 480ms;
+  --t-fly: 900ms;    --t-exit: 700ms;
+}
+```
+
+**配色哲学**：纸色 + 墨色的双色系统，照片是唯一的彩色来源。强调色 `--accent` 极度克制（当前张数、焦点环、当前缩略图边框），**不要**用它做装饰性着色。
+
+排版：字重 400 为主，强调 500；中文标题字距 0；拉丁 masthead `-0.045em`；字体栈系统中文优先。
+
+---
+
+## §9 断点与响应式
+
+| 断点 | 表现 |
+|---|---|
+| > 1180px | 桌面：墙面 3 列、分类网格 3 列、HUD 完整 |
+| 761–1180px | 中档：分类网格 `box` 30vw |
+| ≤ 760px | 移动：墙面纵向单列、分类网格 2 列、隐藏 HUD、`.topfade` 顶部渐变遮罩、详情支持左右滑翻页/下滑关闭 |
+
+`html { overflow-x: hidden }` 兜底（防止 `figure` 默认 margin 造成横向溢出）。
+
+---
+
+## §10 构建：图片导出流程
+
+### 前提
+- Python 3 + Pillow：`pip install Pillow`
+- 原始素材按分类放在 `照片素材/年/`、`照片素材/西藏/`、`照片素材/贵州/`、`照片素材/青海/`
+
+### 执行
+```bash
+cd /e/github/web
+python .export.py
+```
+
+### `.export.py` 做了什么
+1. 每个分类目录下按文件名排序，过滤 `ar` 不在 0.4–3.2 的极端长图；
+2. 每类均匀抽 15 张（`PER=15`；不足 15 则全取），生成 `{slug}-{01..}` 命名；
+3. 依次导出 `wall/grid/view/full` 四档（见 §5 尺寸）；
+4. 读 EXIF 拍摄年份（tag 36867 / 306）、缩到 1px 取平均色；
+5. 写 `photos/manifest.json`；
+6. 额外生成 hero（`nian-14-1600.jpg`，源 `照片素材/年/DSC_3819.jpg`）和 og 图。
+
+> ⚠️ 导完 **必须手动同步** `index.html` 里的 `PHOTOS` 数组（脚本不会改它）。或者写个小工具自动注入。
+
+---
+
+## §11 部署
+
+### GitHub Pages（当前线上主力）
+- 仓库 `aricelliot/web`，分支 `master`，Pages 源 = 根目录 `/`。
+- 推送到 `master` 后 Pages **自动**重新构建（约 1–2 分钟）。
+- 线上：https://aricelliot.github.io/web/
+
+```bash
+cd /e/github/web
+git add -A
+git commit -m "说明"
+git push origin master
+```
+
+> 认证：当前用的是 Classic PAT（`repo` scope）。**不要在仓库/文件里存 token**。若需 CLI 推送，临时 `git push https://<user>:<token>@github.com/aricelliot/web.git master`，推完立即 `git remote set-url` 清干净。
+
+### EdgeOne Pages（备用，未作为正式对外入口）
+- 项目名 `aricelliot-web`，Project ID `makers-zj5exjodushy`。
+- CLI：`~/.workbuddy/binaries/node/cli-connector-packages/edgeone`
+- 命令：`edgeone makers deploy <zip> --name aricelliot-web --token <PagesAPIToken> --json`
+- ⚠️ 该 `.edgeone.cool` 预置域名是**预览域名**，必须带控制台 Preview 生成的签名参数（`?eo_time=&eo_token=`）才能访问，**不能对外分享、会过期**。要真正公开只能绑定自定义域名（国内站需实名 + 备案）。**结论：对外请用 GitHub Pages。**
+- 当前 EdgeOne 上是**旧版本**（未同步后续更新）。
+
+---
+
+## §12 已知坑 / 血泪教训（改代码前必读）
+
+① **for 循环里的闭包共享变量** — 用 `var` 在循环里绑事件时所有回调共享同一个变量，导致 `is-loaded` 全加到最后一个元素、网格整片空白。**必须用 `bindLoaded(host, img)` 这类参数化绑定**，并补 `img.complete && naturalWidth` 兜底（缓存命中时 `load` 可能早于监听器）。
+
+② **`[hidden]` 在 `display:flex` 下失效** — 必须 `[hidden]{display:none!important}`。
+
+③ **`figure` 默认 `margin:1em 40px`** — 会把移动端栅格撑出 40px 溢出。全站 figure 需清零 margin。
+
+④ **竖图溢出** — `--fh`（图片高度）必须由 JS 按 `ar` 写入，且取 `min(计算值, 行高*0.9)`。只有 `guizhou-05`（ar 0.667）是竖图，历史上只有贵州页会重叠。
+
+⑤ **内联 style 优先级高于 class** — `dPhoto.style.opacity='1'` 会盖过 `.detail__photo{opacity:0}`，导致关闭时照片残留。关闭收尾要 `style.opacity=''` + `transition='none'` 重置；用 `stepToken` 令牌让过期异步回调失效。
+
+⑥ **`.spot` 径向渐变易过曝** — 要用 smoothstep 等距 stop，竖向半径 ≈ 60vh 才接近逐格调暗的观感。
+
+⑦ **`#detailTop`（全尺寸层）关闭时残留** — 必须用 `hideTop()` 瞬时隐藏（先 `transition:none` 再摘 `.is-ready`），并在 `closeDetailRaw` / `dismissDetail` **开头**就调用；打开时飞行落位后（约 880ms）才挂它。
+
+⑧ **`transition` 与 `transform` 同帧写入** — 若元素此前没有 transition 声明，可能直接跳变。确保先有 `transition` 再改值。
+
+⑨ **开场字标 `.ch` 的 `line-height` 必须与 keyframe 位移一致**（如 0.88em ↔ `translateY(-.88em)`），否则滚动接缝会看到上下半个字母形成重影。
+
+⑩ **hash 路由改造（B1）** — 单张照片路由（`#/nian/12`）**不再**顺带建分类网格；从墙面进详情的返回用 `location.replace('#')`，从分类页进的用 `history.back()`。
+
+⑪ **`body.is-detail` 下 HUD 虽 opacity:0 但仍可点** — 需补 `pointer-events:none`（含子元素）。
+
+---
+
+## §13 无障碍与性能约定
+
+**无障碍（改样式/交互必须维持）**
+- 对比度：`--ink-2` 至少 `.72`（5.33:1）；不要退回到 `.56`。
+- 键盘：墙面/网格用**漫游 tabindex**（整组一个 Tab 位，方向键移动：墙面 ±1/±5）。
+- 详情打开时给底层 `stage/hudCat/catView/spot` 加 `inert`，焦点移到图片；关闭归还到来源格。
+- 播报：HUD 不用 `aria-live`，独立 `.sr-only` 区在滚动停 600ms 后播报一次。
+- `prefers-reduced-motion: reduce` 直接跳过开场。
+
+**性能**
+- `frame()` 脏检查 + 静止降频到 4fps；不每帧写 transform。
+- 移动端只建 1 份副本；第二份用 `requestIdleCallback` 补。
+- 首屏图 `loading="lazy"`，但 hero 用 `<link rel="preload">`。
+- 聚光只写 2 个 CSS 变量（一层 `.spot`），不是逐格写 `--dim`。
+
+---
+
+## §14 修改指南：常见任务怎么做
+
+### 加一张照片
+1. 原图放进对应 `照片素材/{分类}/`；
+2. 跑 `python .export.py`（会重排全部序号，注意 key 会变）；
+3. 把新 `photos/manifest.json` 同步进 `index.html` 的 `PHOTOS` 数组；
+4. 若改变分类数量/封面，检查 `COVERS`；
+5. 本地起服务看效果 → 提交推送。
+
+### 改文案 / About
+- About 内容在 `index.html` 的 `.about__inner`（约 1175–1195 行）。当前已有真实信息：`hi@aricelliot.com`、IG `@aricelliot`、Base 成都、Gear Nikon Z8。
+- 站点 `<title>`、`<meta description>`、OG/Twitter 卡片在 `<head>`（1–24 行）。**og:image / twitter:image 必须是绝对 URL**（已改为 `https://aricelliot.github.io/web/photos/og/og-1200x630.jpg`）。
+
+### 改配色 / 排版
+- 只改 `:root` 变量。改完检查所有用到 `--ink-2` 的地方对比度是否仍达标。
+
+### 改动画速度
+- 只改 `--t-*` 变量；开场时间轴在 `runIntro()` 里（硬编码的 ms 序列）。
+
+### 本地预览
+```bash
+cd /e/github/web
+python -m http.server 4173 --bind 127.0.0.1
+# 打开 http://127.0.0.1:4173/
+```
+> 必须走 http（不能 `file://`），否则 `fetch`/module 行为不一致。
+
+---
+
+## §15 验证清单（改完必跑的回归）
+
+- [ ] 4 个分类分别 15/15/11/15 张全部加载，无 404
+- [ ] 首页墙面横向无限循环无接缝（滚一圈回到起点）
+- [ ] 点分类标题/封面能进网格；Esc / Back 能回首页
+- [ ] 点任意照片 → 详情打开（FLIP 流畅），←/→ 翻页，滚轮翻页，Esc 关闭
+- [ ] **关闭详情后照片无残留**（`#detailTop` 不卡住，见 §12 ⑦）
+- [ ] 竖图 `guizhou-05` 在贵州网格不压相邻照片
+- [ ] 1440×900 / 1920×1080 / 1280×800 / 390×844 四档无横向溢出
+- [ ] 移动端：左滑/右滑翻页、下滑关闭、触控键 ≥44px
+- [ ] 键盘：Tab 顺序正确、方向键移动、详情态 `inert` 生效
+- [ ] 控制台零报错
+- [ ] `prefers-reduced-motion` 下开场跳过、动画精简
+
+---
+
+## §16 当前状态与待办
+
+### 已完成
+- 单文件作品集站（首页墙面 → 分类网格 → 详情 → 关于），FLIP 动画、无限循环、聚光、开场字标滚动。
+- 56 张 × 5 档图片管线，PWA manifest、404、robots、sitemap、SEO/OG 卡片、favicon。
+- 100+ 条审稿意见（对比度、键盘、路由、性能、图片分档）已落地。
+- GitHub Pages 线上运行，页面与全部图片 200。
+
+### 待办 / 可优化
+1. **EdgeOne 是旧版本**，如需同步要重新打包部署（但对外仍建议用 GitHub Pages，见 §11）。
+2. **`index.html` 的 `PHOTOS` 与 `manifest.json` 需手动同步**——可写个注入脚本消除这个重复。
+3. CSS/JS 未拆外链（I4 刻意保留，理由见 §1）。
+4. 照片无真实「地点」数据，详情 Place 行当前自动隐藏；如有 EXIF GPS 可补齐。
+5. 可考虑加一个真正的图片下载/原图链接（现在 `full` 档即最大）。
+
+### 本地 git 状态
+- 分支 `master`，HEAD = `b85ed1b`（SEO/OG 绝对 URL 优化）。
+- 若 `git status` 显示 `ahead N`，说明有本地提交未推送 —— 先 `git push` 再继续。
+
+---
+
+*文档结束。有疑问先查 `.workbuddy/memory/` 下的历史日志（2026-10-19 ~ 10-22），里面有每次迭代的详细决策与踩坑记录。*
